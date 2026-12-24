@@ -1,0 +1,110 @@
+{
+  "expo": {
+    "name": "ElderCare AI Companion",
+    "slug": "eldercare-ai-companion",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#2196F3"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.eldercare.aicompanion",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app uses camera to scan QR codes for easy setup",
+        "NSMicrophoneUsageDescription": "This app uses microphone for voice commands and emergency calls",
+        "NSLocationWhenInUseUsageDescription": "This app uses location to share your position during emergencies",
+        "NSHealthShareUsageDescription": "This app integrates with HealthKit to track your vital signs",
+        "NSHealthUpdateUsageDescription": "This app can update your health data in HealthKit"
+      },
+      "associatedDomains": ["applinks:eldercare-app.com"],
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.eldercare.aicompanion",
+      "versionCode": 1,
+      "compileSdkVersion": 34,
+      "targetSdkVersion": 34,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#2196F3"
+      },
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "VIBRATE",
+        "RECEIVE_BOOT_COMPLETED",
+        "WAKE_LOCK"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "https",
+              "host": "eldercare-app.com"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-constants",
+      "expo-device",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#2196F3",
+          "sounds": ["./assets/sounds/medication-reminder.wav", "./assets/sounds/emergency-alert.wav"]
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "This app uses location to share your position during emergencies for faster response times."
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "This app uses microphone for voice commands and emergency calls to help elderly users interact more easily."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "eldercare-ai-companion-project-id"
+      }
+    },
+    "owner": "eldercare-team",
+    "privacy": "public",
+    "description": "AI-powered companion app designed specifically for elderly care, featuring medication management, emergency response, health monitoring, and empathetic conversations.",
+    "keywords": ["healthcare", "elderly", "ai", "medication", "emergency", "health", "companion"],
+    "githubUrl": "https://github.com/eldercare-team/ai-companion",
+    "primaryColor": "#2196F3",
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/eldercare-updates"
+    },
+    "runtimeVersion": "1.0.0"
+  }
+}

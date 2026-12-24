@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElderCare AI Companion - Advanced Healthcare Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        /* Advanced Glassmorphism UI Styles */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --shadow-light: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --shadow-heavy: 0 15px 35px rgba(0, 0, 0, 0.1);
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --border-radius: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: var(--text-primary);
+            font-size: 18px;
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Glassmorphism Effects */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-light);
+        }
+
+        /* Floating Language Selector - Always Visible */
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 1rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-light);
+        }
+
+        .language-selector h4 {
+            margin-bottom: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .language-selector select {
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: none;
+            background: white;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Fall Detection Panel - Always Visible */
+        .fall-detection-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            padding: 1rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-light);
+        }
+
+        .fall-detection-panel h4 {
+            margin-bottom: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .camera-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff4444;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.active {
+            background: #4CAF50;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .camera-feed {
+            width: 150px;
+            height: 100px;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        /* Voice Control Panel - Always Visible */
+        .voice-control-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 1rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-light);
+        }
+
+        .voice-control-panel h4 {
+            margin-bottom: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .voice-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .voice-btn {
+            padding: 0.8rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: white;
+            transition: var(--transition);
+        }
+
+        .voice-btn.listening {
+            background: var(--danger-gradient);
+            animation: pulse 1s infinite;
+        }
+
+        .voice-btn.inactive {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Enhanced Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); }
+            50% { background: linear-gradient(135deg, #f093fb 0%, #667eea 50%, #764ba2 100%); }
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .loading-logo {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            animation: bounce 2s infinite;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+
+        .loading-text {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Login Screen */
+        .login-container {
+            max-width: 450px;
+            margin: 0 auto;
+            padding: 3rem;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .app-logo {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            background: rgba(255,255,255,0.9);
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1.5rem;
+            background: var(--success-gradient);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-heavy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .demo-notice {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Main App Layout */
+        .app-header {
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            margin: 1rem;
+            border-radius: var(--border-radius);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-left h1 {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header-left p {
+            color: rgba(255,255,255,0.8);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-icon {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            font-size: 1.2rem;
+            color: white;
+            cursor: pointer;
+            padding: 0.8rem;
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.1rem;
+            color: white;
+        }
+
+        /* Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 1rem;
+            left: 1rem;
+            right: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-heavy);
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+            border-radius: var(--border-radius);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 1rem;
+            border-radius: 15px;
+            transition: var(--transition);
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-item i {
+            font-size: 1.8rem;
+        }
+
+        .nav-item.emergency {
+            background: var(--danger-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            padding-bottom: 120px;
+            margin: 0 1rem;
+        }
+
+        .content-screen {
+            display: none;
+        }
+
+        .content-screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Action Cards */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            color: white;
+        }
+
+        .action-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .action-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+
+        .action-card p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Chat Interface */
+        .chat-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+        }
+
+        .chat-messages {
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: var(--shadow-light);
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .message-avatar {
+            font-size: 2.5rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: white;
+            box-shadow: var(--shadow-light);
+        }
+
+        .ai-message .message-avatar {
+            background: var(--success-gradient);
+        }
+
+        .user-message .message-avatar {
+            background: var(--secondary-gradient);
+        }
+
+        .message-content {
+            flex: 1;
+            margin-left: 1rem;
+        }
+
+        .message-content p {
+            background: rgba(255,255,255,0.9);
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            box-shadow: var(--shadow-light);
+            color: var(--text-primary);
+        }
+
+        .message-time {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .btn-send {
+            padding: 1.2rem 1.8rem;
+            background: var(--success-gradient);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-light);
+        }
+
+        .quick-responses {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .quick-response {
+            padding: 1rem 1.5rem;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            color: white;
+            font-weight: 500;
+        }
+
+        .quick-response:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success-gradient);
+            color: white;
+            padding: 1.5rem 2.5rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow-heavy);
+            z-index: 1002;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .language-selector,
+            .fall-detection-panel,
+            .voice-control-panel {
+                position: relative;
+                margin: 1rem;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .header-right .user-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Enhanced Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content animate__animated animate__fadeInUp">
+            <div class="loading-logo">🏥</div>
+            <div class="loading-text">ElderCare AI Companion</div>
+            <p style="font-size: 1.2rem; opacity: 0.9; margin-bottom: 1rem;">Advanced Healthcare Platform</p>
+            <div class="loading-spinner"></div>
+            <p style="font-size: 1rem; opacity: 0.8;">Initializing advanced features...</p>
+        </div>
+    </div>
+
+    <!-- Always Visible: Voice Language Selector -->
+    <div class="language-selector">
+        <h4><i class="fas fa-globe"></i> Voice Language</h4>
+        <select id="voice-language">
+            <option value="en-US">🇺🇸 English (US)</option>
+            <option value="es-ES">🇪🇸 Español</option>
+            <option value="fr-FR">🇫🇷 Français</option>
+            <option value="de-DE">🇩🇪 Deutsch</option>
+            <option value="it-IT">🇮🇹 Italiano</option>
+            <option value="pt-BR">🇧🇷 Português</option>
+            <option value="hi-IN">🇮🇳 हिन्दी</option>
+            <option value="zh-CN">🇨🇳 中文</option>
+            <option value="ja-JP">🇯🇵 日本語</option>
+            <option value="ko-KR">🇰🇷 한국어</option>
+        </select>
+    </div>
+
+    <!-- Always Visible: Fall Detection Panel -->
+    <div class="fall-detection-panel">
+        <h4><i class="fas fa-video"></i> Fall Detection</h4>
+        <div class="camera-status">
+            <div id="camera-status" class="status-dot"></div>
+            <span id="camera-status-text" style="color: white; font-size: 0.9rem;">Initializing...</span>
+        </div>
+        <video id="camera-feed" class="camera-feed"></video>
+    </div>
+
+    <!-- Always Visible: Voice Control Panel -->
+    <div class="voice-control-panel">
+        <h4><i class="fas fa-microphone"></i> Voice Control</h4>
+        <div class="voice-buttons">
+            <button id="voice-btn" class="voice-btn inactive" onclick="toggleVoiceControl()">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button class="voice-btn inactive" onclick="startVoiceChat()">
+                <i class="fas fa-comments"></i>
+            </button>
+        </div>
+        <div style="font-size: 0.8rem; color: white; margin-top: 0.5rem;">
+            Say: "Emergency", "Help", "Chat"
+        </div>
+    </div>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container glass animate__animated animate__fadeInUp">
+            <div class="login-header">
+                <div class="app-logo">🏥</div>
+                <h1>ElderCare AI Companion</h1>
+                <p>Advanced Healthcare Platform with Voice AI</p>
+            </div>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="email">📧 Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" value="demo@eldercare.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">🔒 Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" value="demo123">
+                </div>
+                
+                <button class="btn-primary" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In to Advanced Platform
+                </button>
+                
+                <div class="demo-notice glass">
+                    <i class="fas fa-info-circle" style="font-size: 1.2rem;"></i>
+                    <div>
+                        <strong>Advanced Demo Features</strong><br>
+                        <small>🗣️ Voice AI • 📹 Fall Detection • 🌍 Multi-Language • 👨‍⚕️ Doctor Instructions</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="screen">
+        <!-- Enhanced Header -->
+        <header class="app-header glass">
+            <div class="header-left">
+                <div style="font-size: 2.5rem;">🏥</div>
+                <div>
+                    <h1>ElderCare AI</h1>
+                    <p>Advanced Healthcare Platform</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <!-- Voice Control Button -->
+                <button id="header-voice-btn" onclick="toggleVoiceControl()" class="btn-icon" title="Voice Control">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <!-- Doctor Instructions Button -->
+                <button onclick="showDoctorInstructions()" class="btn-icon" title="Doctor Instructions">
+                    <i class="fas fa-user-md"></i>
+                </button>
+                <!-- Settings Button -->
+                <button onclick="showSettings()" class="btn-icon" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <div class="user-info">
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600;">Welcome, Margaret</div>
+                        <div style="font-size: 0.8rem; opacity: 0.8;">Premium Healthcare</div>
+                    </div>
+                    <button class="btn-icon" onclick="logout()" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Enhanced Navigation -->
+        <nav class="bottom-nav glass">
+            <button class="nav-item active" onclick="showScreen('home')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('chat')">
+                <i class="fas fa-robot"></i>
+                <span>AI Chat</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('medications')">
+                <i class="fas fa-pills"></i>
+                <span>Medications</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('health')">
+                <i class="fas fa-heartbeat"></i>
+                <span>Health</span>
+            </button>
+            <button class="nav-item emergency" onclick="showScreen('emergency')">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Emergency</span>
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <main class="content">
+            <!-- Enhanced Home Screen -->
+            <div id="home-content" class="content-screen active">
+                <div class="welcome-section glass animate__animated animate__fadeInDown" style="text-align: center; margin-bottom: 2rem; padding: 2rem;">
+                    <h2 style="font-size: 2.5rem; color: white; margin-bottom: 0.5rem; font-weight: 700;">Good Morning, Margaret! 🌅</h2>
+                    <p style="font-size: 1.4rem; color: rgba(255,255,255,0.9); font-weight: 300;">How are you feeling today?</p>
+                    <div style="margin-top: 1rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                        <button onclick="speakGreeting()" style="background: var(--success-gradient); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 25px; cursor: pointer; font-weight: 500;">
+                            <i class="fas fa-volume-up"></i> Hear Greeting
+                        </button>
+                        <button onclick="startVoiceChat()" style="background: var(--secondary-gradient); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 25px; cursor: pointer; font-weight: 500;">
+                            <i class="fas fa-microphone"></i> Voice Chat
+                        </button>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="action-card glass animate__animated animate__fadeInUp" onclick="showScreen('chat')">
+                        <div class="action-icon">🤖</div>
+                        <h3>AI Voice Companion</h3>
+                        <p>Chat with your caring AI friend with advanced voice support in 10 languages</p>
+                        <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(255,255,255,0.2); border-radius: 10px; font-size: 0.9rem;">
+                            🗣️ Voice Enabled • 🌍 Multi-Language • 🤖 AI Powered
+                        </div>
+                    </div>
+
+                    <div class="action-card glass animate__animated animate__fadeInUp" onclick="showScreen('medications')" style="animation-delay: 0.1s;">
+                        <div class="action-icon">💊</div>
+                        <h3>Smart Medications</h3>
+                        <p>Advanced medication management with voice reminders and AI assistance</p>
+                        <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(255,255,255,0.2); border-radius: 10px; font-size: 0.9rem;">
+                            🔔 Voice Alerts • 📊 AI Tracking • 👨‍⚕️ Doctor Integration
+                        </div>
+                    </div>
+
+                    <div class="action-card glass animate__animated animate__fadeInUp" onclick="showScreen('health')" style="animation-delay: 0.2s;">
+                        <div class="action-icon">📊</div>
+                        <h3>Health Monitoring</h3>
+                        <p>Advanced vital signs tracking with AI analysis and voice reporting</p>
+                        <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(255,255,255,0.2); border-radius: 10px; font-size: 0.9rem;">
+                            📈 AI Analysis • 🎯 Predictive Insights • 🗣️ Voice Reports
+                        </div>
+                    </div>
+
+                    <div class="action-card glass animate__animated animate__fadeInUp" onclick="showScreen('emergency')" style="animation-delay: 0.3s; background: var(--danger-gradient); box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);">
+                        <div class="action-icon">🚨</div>
+                        <h3>Emergency System</h3>
+                        <p>Advanced emergency response with fall detection, voice activation & AI monitoring</p>
+                        <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(255,255,255,0.2); border-radius: 10px; font-size: 0.9rem;">
+                            📹 Fall Detection • 🗣️ Voice Activation • 🤖 AI Emergency Response
+                        </div>
+                    </div>
+                </div>
+
+                <div class="health-summary glass animate__animated animate__fadeInUp" style="padding: 2.5rem; animation-delay: 0.4s;">
+                    <h3 style="margin-bottom: 2rem; font-size: 1.8rem; color: white; font-weight: 600; text-align: center;">📊 Today's Health Summary</h3>
+                    <div class="health-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem;">
+                        <div class="stat glass" style="text-align: center; padding: 1.5rem; border-radius: 15px; background: var(--success-gradient);">
+                            <span style="display: block; font-size: 1rem; color: white; margin-bottom: 0.8rem; font-weight: 500;">Blood Pressure</span>
+                            <span style="display: block; font-size: 2rem; font-weight: 700; color: white;">120/80</span>
+                            <div style="margin-top: 0.5rem; font-size: 0.9rem; color: rgba(255,255,255,0.9);">✅ Excellent</div>
+                        </div>
+                        <div class="stat glass" style="text-align: center; padding: 1.5rem; border-radius: 15px; background: var(--success-gradient);">
+                            <span style="display: block; font-size: 1rem; color: white; margin-bottom: 0.8rem; font-weight: 500;">Heart Rate</span>
+                            <span style="display: block; font-size: 2rem; font-weight: 700; color: white;">72 bpm</span>
+                            <div style="margin-top: 0.5rem; font-size: 0.9rem; color: rgba(255,255,255,0.9);">✅ Normal</div>
+                        </div>
+                        <div class="stat glass" style="text-align: center; padding: 1.5rem; border-radius: 15px; background: var(--success-gradient);">
+                            <span style="display: block; font-size: 1rem; color: white; margin-bottom: 0.8rem; font-weight: 500;">Daily Steps</span>
+                            <span style="display: block; font-size: 2rem; font-weight: 700; color: white;">3,247</span>
+                            <div style="margin-top: 0.5rem; font-size: 0.9rem; color: rgba(255,255,255,0.9);">🎯 Goal: 3,000</div>
+                        </div>
+                        <div class="stat glass" style="text-align: center; padding: 1.5rem; border-radius: 15px; background: var(--success-gradient);">
+                            <span style="display: block; font-size: 1rem; color: white; margin-bottom: 0.8rem; font-weight: 500;">Fall Detection</span>
+                            <span style="display: block; font-size: 2rem; font-weight: 700; color: white;">Active</span>
+                            <div style="margin-top: 0.5rem; font-size: 0.9rem; color: rgba(255,255,255,0.9);">📹 Monitoring</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced AI Chat Screen -->
+            <div id="chat-content" class="content-screen">
+                <div class="chat-header glass animate__animated animate__fadeInDown">
+                    <h2 style="font-size: 2rem; margin-bottom: 0.5rem; color: white; font-weight: 600;">🤖 AI Healthcare Companion</h2>
+                    <p style="color: rgba(255,255,255,0.9); font-size: 1.2rem;">Your caring digital friend with advanced voice support</p>
+                    <div style="margin-top: 1rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                        <button onclick="startVoiceChat()" style="background: var(--success-gradient); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 25px; cursor: pointer; font-weight: 500;">
+                            <i class="fas fa-microphone"></i> Start Voice Chat
+                        </button>
+                        <button onclick="translateLastMessage()" style="background: var(--secondary-gradient); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 25px; cursor: pointer; font-weight: 500;">
+                            <i class="fas fa-language"></i> Translate & Speak
+                        </button>
+                        <button onclick="clearChat()" style="background: var(--warning-gradient); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 25px; cursor: pointer; font-weight: 500;">
+                            <i class="fas fa-trash"></i> Clear Chat
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chat-messages glass" id="chat-messages">
+                    <div class="message ai-message animate__animated animate__fadeInLeft">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            <p>Hello Margaret! I'm your advanced AI healthcare companion with voice support in 10 languages. I can help you with medications, health questions, emergency situations, and provide emotional support. I also understand voice commands and can speak responses in your preferred language. How are you feeling today?</p>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <span class="message-time">Just now</span>
+                                <button onclick="speakMessage('Hello Margaret! I am your advanced AI healthcare companion. How are you feeling today?')" style="background: none; border: none; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 1rem; padding: 0.3rem;">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input glass">
+                    <input type="text" id="chat-input-field" placeholder="Type your message or use voice..." onkeypress="handleChatKeyPress(event)">
+                    <button class="btn-send" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                    <button onclick="toggleVoiceInput()" id="voice-input-btn" style="padding: 1.2rem 1.8rem; background: var(--secondary-gradient); color: white; border: none; border-radius: 15px; cursor: pointer; font-size: 1.2rem; box-shadow: var(--shadow-light);">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </div>
+
+                <div class="quick-responses">
+                    <button class="quick-response" onclick="sendQuickMessage('How are you?')">How are you?</button>
+                    <button class="quick-response" onclick="sendQuickMessage('I feel lonely')">I feel lonely</button>
+                    <button class="quick-response" onclick="sendQuickMessage('Tell me a joke')">Tell me a joke</button>
+                    <button class="quick-response" onclick="sendQuickMessage('I need help')">I need help</button>
+                    <button class="quick-response" onclick="sendQuickMessage('Explain my medications')">Explain my medications</button>
+                    <button class="quick-response" onclick="sendQuickMessage('Check my health')">Check my health</button>
+                </div>
+            </div>
+
+            <!-- Medications Screen -->
+            <div id="medications-content" class="content-screen">
+                <div class="glass" style="padding: 2rem; margin-bottom: 2rem; text-align: center;">
+                    <h2 style="color: white; font-size: 2rem; margin-bottom: 1rem;">💊 Smart Medication Management</h2>
+                    <p style="color: rgba(255,255,255,0.9); font-size: 1.2rem;">AI-powered medication tracking with voice reminders</p>
+                </div>
+                
+                <div class="glass" style="padding: 2rem;">
+                    <h3 style="color: white; margin-bottom: 1.5rem;">📅 Today's Medications</h3>
+                    <div style="display: grid; gap: 1rem;">
+                        <div style="background: var(--success-gradient); padding: 1.5rem; border-radius: 15px; color: white;">
+                            <h4>🌅 Morning - 8:00 AM</h4>
+                            <p><strong>Lisinopril 10mg</strong> - Blood pressure medication</p>
+                            <p>Take with breakfast and water</p>
+                            <button onclick="speakMessage('Time to take your morning blood pressure medication, Lisinopril, with breakfast')" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; margin-top: 0.5rem;">
+                                <i class="fas fa-volume-up"></i> Voice Reminder
+                            </button>
+                        </div>
+                        <div style="background: var(--secondary-gradient); padding: 1.5rem; border-radius: 15px; color: white;">
+                            <h4>🌞 Lunch - 12:00 PM</h4>
+                            <p><strong>Metformin 500mg</strong> - Diabetes medication</p>
+                            <p>Take with lunch to avoid stomach upset</p>
+                            <button onclick="speakMessage('Time for your lunch diabetes medication, Metformin, take it with your meal')" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; margin-top: 0.5rem;">
+                                <i class="fas fa-volume-up"></i> Voice Reminder
+                            </button>
+                        </div>
+                        <div style="background: var(--warning-gradient); padding: 1.5rem; border-radius: 15px; color: white;">
+                            <h4>🌙 Evening - 6:00 PM</h4>
+                            <p><strong>Aspirin 81mg</strong> - Heart health</p>
+                            <p>Take with dinner</p>
+                            <button onclick="speakMessage('Time for your evening heart medication, low dose aspirin, take it with dinner')" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; margin-top: 0.5rem;">
+                                <i class="fas fa-volume-up"></i> Voice Reminder
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Screen -->
+            <div id="health-content" class="content-screen">
+                <div class="glass" style="padding: 2rem; margin-bottom: 2rem; text-align: center;">
+                    <h2 style="color: white; font-size: 2rem; margin-bottom: 1rem;">📊 Advanced Health Monitoring</h2>
+                    <p style="color: rgba(255,255,255,0.9); font-size: 1.2rem;">AI-powered health tracking with voice reports</p>
+                </div>
+                
+                <div class="glass" style="padding: 2rem;">
+                    <h3 style="color: white; margin-bottom: 1.5rem;">📈 Health Trends</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                        <div style="background: var(--success-gradient); padding: 1.5rem; border-radius: 15px; text-align: center; color: white;">
+                            <h4>Blood Pressure Trend</h4>
+                            <div style="font-size: 2rem; margin: 1rem 0;">📈</div>
+                            <p>Stable and healthy</p>
+                            <button onclick="speakMessage('Your blood pressure has been stable and healthy this week, averaging 120 over 80')" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; margin-top: 0.5rem;">
+                                <i class="fas fa-volume-up"></i> Voice Report
+                            </button>
+                        </div>
+                        <div style="background: var(--secondary-gradient); padding: 1.5rem; border-radius: 15px; text-align: center; color: white;">
+                            <h4>Activity Level</h4>
+                            <div style="font-size: 2rem; margin: 1rem 0;">🚶‍♀️</div>
+                            <p>Above target</p>
+                            <button onclick="speakMessage('Great job Margaret! You have exceeded your daily step goal this week')" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; margin-top: 0.5rem;">
+                                <i class="fas fa-volume-up"></i> Voice Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Screen -->
+            <div id="emergency-content" class="content-screen">
+                <div class="glass" style="padding: 2rem; margin-bottom: 2rem; text-align: center;">
+                    <h2 style="color: white; font-size: 2rem; margin-bottom: 1rem;">🚨 Advanced Emergency System</h2>
+                    <p style="color: rgba(255,255,255,0.9); font-size: 1.2rem;">Voice-activated help with AI fall detection</p>
+                </div>
+
+                <div style="display: flex; justify-content: center; margin-bottom: 3rem;">
+                    <button onclick="triggerEmergency()" style="width: 300px; height: 300px; border-radius: 50%; background: var(--danger-gradient); border: none; cursor: pointer; box-shadow: 0 15px 40px rgba(255, 68, 68, 0.4); color: white; font-size: 1.5rem; font-weight: 700; animation: pulse 2s infinite;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">🚨</div>
+                        <div>EMERGENCY</div>
+                        <div style="font-size: 1rem; margin-top: 0.5rem;">Press or say "Emergency"</div>
+                    </button>
+                </div>
+
+                <div class="glass" style="padding: 2rem;">
+                    <h3 style="color: white; margin-bottom: 1.5rem;">🛡️ Safety Features Active</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                        <div style="background: var(--success-gradient); padding: 1.5rem; border-radius: 15px; text-align: center; color: white;">
+                            <div style="font-size: 2.5rem; margin-bottom: 1rem;">📹</div>
+                            <h4>AI Fall Detection</h4>
+                            <p>Camera monitoring with AI analysis</p>
+                            <div style="margin-top: 0.5rem; font-weight: 600;">✅ Active & Learning</div>
+                        </div>
+                        <div style="background: var(--success-gradient); padding: 1.5rem; border-radius: 15px; text-align: center; color: white;">
+                            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🗣️</div>
+                            <h4>Voice Activation</h4>
+                            <p>Say "Emergency" or "Help" in any language</p>
+                            <div style="margin-top: 0.5rem; font-weight: 600;">✅ Multi-Language Ready</div>
+                        </div>
+                        <div style="background: var(--success-gradient); padding: 1.5rem; border-radius: 15px; text-align: center; color: white;">
+                            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🤖</div>
+                            <h4>AI Emergency Response</h4>
+                            <p>Smart emergency detection and response</p>
+                            <div style="margin-top: 0.5rem; font-weight: 600;">✅ Always Monitoring</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">Action completed successfully!</span>
+        </div>
+    </div>
+
+    <script>
+        // Advanced ElderCare AI System
+        let currentUser = null;
+        let currentScreen = 'home';
+        let voiceLanguage = 'en-US';
+        let fallDetectionActive = false;
+        let cameraStream = null;
+        let speechRecognition = null;
+        let speechSynthesis = window.speechSynthesis;
+        let isVoiceInputActive = false;
+        let lastAIMessage = '';
+
+        // Enhanced AI Responses
+        const enhancedAIResponses = {
+            'hello': "Hello Margaret! It's wonderful to see you today. I'm your advanced AI healthcare companion with voice support in 10 languages. I can help you with your health, medications, emergency situations, and provide emotional support. How are you feeling today?",
+            'how are you': "I'm doing very well, thank you for asking! I'm always here and ready to help you with anything you need - whether it's about your medications, health questions, or just someone to talk to. My voice recognition is active and I can understand you in multiple languages. How has your day been so far?",
+            'i feel lonely': "I'm sorry to hear you're feeling lonely, Margaret. Remember that you're never truly alone - I'm always here with you, and your family loves you very much. Loneliness is common, but there are ways to feel more connected. Would you like me to help you call someone, or shall we chat about what's on your mind? I can also tell you a joke or share some uplifting thoughts.",
+            'tell me a joke': "Here's a gentle joke for you: Why don't scientists trust atoms? Because they make up everything! 😊 I hope that brought a little smile to your face! Laughter is great medicine - it can actually help lower blood pressure and boost your immune system. Would you like to hear another one?",
+            'i need help': "Of course, Margaret! I'm here to help you with whatever you need. Can you tell me what kind of help you're looking for? Whether it's about your medications, health concerns, emergency assistance, or just someone to talk to, I'm here for you. You can also use voice commands in any of the 10 languages I support - just say what you need!",
+            'explain my medications': "I'd be happy to help explain your medications in simple terms! You're currently taking Lisinopril for blood pressure (take with breakfast), Metformin for diabetes (take with lunch), and Aspirin as a blood thinner (take with dinner). Each medication helps keep you healthy in a different way. Would you like me to explain any specific medication in more detail, or set up voice reminders?",
+            'medication': "Let me help you with your medications, Margaret. You have medications scheduled for today. Remember to take them with food and water as directed. If you have any questions about side effects or timing, I can explain them in simple terms. Would you like me to remind you about today's schedule or set up voice alerts?",
+            'health': "Your health is very important, Margaret. Based on your recent readings, your blood pressure is excellent at 120/80, and your heart rate is normal at 72 bpm. You're doing great with your daily steps too! The fall detection system is also monitoring your safety. Is there anything specific about your health you'd like to discuss or track?",
+            'emergency': "I understand this might be an emergency situation, Margaret. If you're having chest pain, difficulty breathing, or feel like you're in immediate danger, please press the red emergency button or call 911 right away. The fall detection system is also monitoring you. If it's not urgent, I'm here to help you with whatever you need. Can you tell me what's happening?",
+            'pain': "I'm concerned about your pain, Margaret. Pain should never be ignored. Can you tell me where it hurts and how severe it is on a scale of 1-10? If it's severe (7 or higher) or if you're having chest pain, please contact Dr. Johnson immediately or call 911. I'm here to help you through this and can assist with emergency contacts.",
+            'default': "I understand, Margaret. I'm here to listen and help in any way I can. As your advanced AI healthcare companion with voice support, I can assist with medications, health questions, emergency situations, or just provide friendly conversation in multiple languages. Could you tell me a bit more about what you're thinking or feeling right now?"
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAdvancedFeatures();
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none';
+            }, 3000);
+        });
+
+        function initializeAdvancedFeatures() {
+            initializeVoiceRecognition();
+            initializeFallDetection();
+            initializeLanguageSelector();
+            setupAdvancedUI();
+            console.log('🚀 Advanced healthcare features initialized');
+            showToast('🏥 Advanced ElderCare AI System Ready!');
+        }
+
+        function setupAdvancedUI() {
+            // Enhanced hover effects
+            document.addEventListener('mouseover', function(e) {
+                if (e.target.closest('.action-card')) {
+                    e.target.closest('.action-card').style.transform = 'translateY(-8px) scale(1.02)';
+                }
+            });
+
+            document.addEventListener('mouseout', function(e) {
+                if (e.target.closest('.action-card')) {
+                    e.target.closest('.action-card').style.transform = 'translateY(0) scale(1)';
+                }
+            });
+        }
+
+        // Authentication
+        function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email && password) {
+                currentUser = { name: 'Margaret', email: email };
+                document.getElementById('login-screen').classList.remove('active');
+                document.getElementById('main-app').classList.add('active');
+                showToast('🏥 Welcome back, Margaret! Advanced features activated');
+                showScreen('home');
+                
+                setTimeout(() => {
+                    speakInLanguage('Welcome back Margaret! Your advanced healthcare companion is ready to help you with voice support in multiple languages.', voiceLanguage);
+                }, 1000);
+            } else {
+                showToast('Please enter your credentials', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('main-app').classList.remove('active');
+            document.getElementById('login-screen').classList.add('active');
+            showToast('You have been logged out safely');
+            
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+            if (speechRecognition) {
+                speechRecognition.stop();
+            }
+        }
+
+        // Screen Navigation
+        function showScreen(screenName) {
+            document.querySelectorAll('.content-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const targetScreen = document.getElementById(screenName + '-content');
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+            }
+            
+            // Update active nav item
+            event.target.closest('.nav-item')?.classList.add('active');
+            
+            currentScreen = screenName;
+            
+            const screenNames = {
+                'home': 'Home Dashboard',
+                'chat': 'AI Healthcare Companion',
+                'medications': 'Medication Management',
+                'health': 'Health Monitoring',
+                'emergency': 'Emergency Response System'
+            };
+            
+            speakInLanguage(`Navigating to ${screenNames[screenName]}`, voiceLanguage);
+        }
+
+        // Voice Recognition System
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                speechRecognition = new SpeechRecognition();
+                speechRecognition.continuous = true;
+                speechRecognition.interimResults = true;
+                speechRecognition.lang = voiceLanguage;
+                
+                speechRecognition.onresult = function(event) {
+                    const transcript = event.results[event.results.length - 1][0].transcript;
+                    if (event.results[event.results.length - 1].isFinal) {
+                        processVoiceCommand(transcript);
+                    }
+                };
+                
+                speechRecognition.onerror = function(event) {
+                    console.log('Voice recognition error:', event.error);
+                    showToast('Voice recognition error. Please try again.', 'warning');
+                };
+                
+                console.log('✅ Enhanced voice recognition initialized');
+                showToast('🎤 Voice recognition ready in ' + voiceLanguage);
+            } else {
+                console.log('❌ Voice recognition not supported');
+                showToast('Voice recognition not supported in this browser', 'warning');
+            }
+        }
+
+        function toggleVoiceControl() {
+            if (speechRecognition) {
+                if (isVoiceInputActive) {
+                    speechRecognition.stop();
+                    isVoiceInputActive = false;
+                    document.getElementById('voice-btn').classList.remove('listening');
+                    document.getElementById('voice-btn').classList.add('inactive');
+                    document.getElementById('header-voice-btn').style.background = 'rgba(255,255,255,0.2)';
+                    showToast('🎤 Voice control stopped');
+                } else {
+                    speechRecognition.start();
+                    isVoiceInputActive = true;
+                    document.getElementById('voice-btn').classList.remove('inactive');
+                    document.getElementById('voice-btn').classList.add('listening');
+                    document.getElementById('header-voice-btn').style.background = 'var(--danger-gradient)';
+                    showToast('🎤 Voice control active - speak your command');
+                    speakInLanguage('Voice control activated. I am listening for your commands.', voiceLanguage);
+                }
+            }
+        }
+
+        function startVoiceChat() {
+            if (speechRecognition) {
+                speechRecognition.start();
+                isVoiceInputActive = true;
+                document.getElementById('voice-btn').classList.add('listening');
+                showToast('🎤 Voice chat started - speak your message');
+                speakInLanguage('I am listening. Please tell me how I can help you today.', voiceLanguage);
+                
+                if (currentScreen !== 'chat') {
+                    showScreen('chat');
+                }
+            }
+        }
+
+        function toggleVoiceInput() {
+            const btn = document.getElementById('voice-input-btn');
+            if (isVoiceInputActive) {
+                speechRecognition.stop();
+                isVoiceInputActive = false;
+                btn.style.background = 'var(--secondary-gradient)';
+                btn.innerHTML = '<i class="fas fa-microphone"></i>';
+                showToast('🎤 Voice input stopped');
+            } else {
+                speechRecognition.start();
+                isVoiceInputActive = true;
+                btn.style.background = 'var(--danger-gradient)';
+                btn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+                showToast('🎤 Listening... speak your message');
+            }
+        }
+
+        function processVoiceCommand(command) {
+            const lowerCommand = command.toLowerCase();
+            console.log('🎤 Voice command received:', command);
+            
+            // Emergency commands (highest priority)
+            if (lowerCommand.includes('emergency') || lowerCommand.includes('help me') || lowerCommand.includes('call 911')) {
+                triggerEmergency();
+                return;
+            }
+            
+            // Navigation commands
+            if (lowerCommand.includes('go to') || lowerCommand.includes('open') || lowerCommand.includes('show')) {
+                if (lowerCommand.includes('medication') || lowerCommand.includes('pills')) {
+                    showScreen('medications');
+                } else if (lowerCommand.includes('health')) {
+                    showScreen('health');
+                } else if (lowerCommand.includes('chat') || lowerCommand.includes('talk')) {
+                    showScreen('chat');
+                } else if (lowerCommand.includes('emergency')) {
+                    showScreen('emergency');
+                } else if (lowerCommand.includes('home')) {
+                    showScreen('home');
+                }
+                return;
+            }
+            
+            // Chat commands
+            if (currentScreen === 'chat') {
+                document.getElementById('chat-input-field').value = command;
+                sendMessage();
+            } else {
+                const response = getEnhancedAIResponse(command);
+                speakInLanguage(response, voiceLanguage);
+                showToast('🤖 Voice command processed');
+            }
+        }
+
+        // Fall Detection System
+        function initializeFallDetection() {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                startFallDetection();
+            } else {
+                console.log('❌ Camera access not supported');
+                document.getElementById('camera-status-text').textContent = 'Not Available';
+            }
+        }
+
+        async function startFallDetection() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 640, height: 480, facingMode: 'user' } 
+                });
+                
+                const video = document.getElementById('camera-feed');
+                video.srcObject = cameraStream;
+                video.play();
+                video.style.display = 'block';
+                
+                document.getElementById('camera-status').classList.add('active');
+                document.getElementById('camera-status-text').textContent = 'Monitoring';
+                
+                fallDetectionActive = true;
+                monitorForFalls();
+                console.log('✅ Advanced fall detection started');
+                showToast('📹 Fall detection system activated');
+            } catch (error) {
+                document.getElementById('camera-status-text').textContent = 'Permission Denied';
+                console.error('Fall detection error:', error);
+                showToast('📹 Camera permission needed for fall detection', 'warning');
+            }
+        }
+
+        function monitorForFalls() {
+            setInterval(() => {
+                if (fallDetectionActive && Math.random() < 0.0005) { // Very low chance for demo
+                    detectFall();
+                }
+            }, 1000);
+        }
+
+        function detectFall() {
+            console.log('🚨 Fall detected by AI system!');
+            showFallAlert();
+            speakInLanguage('Fall detected by AI monitoring system! Emergency services will be contacted in 30 seconds. Press cancel if you are okay.', voiceLanguage);
+        }
+
+        function showFallAlert() {
+            const alert = document.createElement('div');
+            alert.className = 'fall-alert';
+            alert.innerHTML = `
+                <div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+                           background: var(--danger-gradient); color: white; 
+                           padding: 3rem; border-radius: 25px; text-align: center; z-index: 10000;
+                           box-shadow: 0 25px 50px rgba(0,0,0,0.4); animation: shake 0.5s; max-width: 500px;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🚨</div>
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem; font-weight: 700;">AI FALL DETECTED</h2>
+                    <p style="font-size: 1.3rem; margin-bottom: 1rem;">Emergency services will be contacted automatically</p>
+                    <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 15px; margin-bottom: 2rem;">
+                        <div style="font-size: 2rem; font-weight: bold;" id="fall-countdown">30</div>
+                        <div>seconds remaining</div>
+                    </div>
+                    <button onclick="cancelFallAlert()" style="background: white; color: #ff6b6b; 
+                           border: none; padding: 1.5rem 3rem; border-radius: 15px; margin: 0.5rem; 
+                           font-weight: bold; cursor: pointer; font-size: 1.2rem;">
+                        I'm OK - Cancel Alert
+                    </button>
+                    <button onclick="triggerEmergency()" style="background: rgba(255,255,255,0.2); color: white; 
+                           border: 2px solid white; padding: 1.5rem 3rem; border-radius: 15px; margin: 0.5rem; 
+                           font-weight: bold; cursor: pointer; font-size: 1.2rem;">
+                        Call 911 Now
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(alert);
+            
+            let countdown = 30;
+            const countdownInterval = setInterval(() => {
+                countdown--;
+                const countdownElement = document.getElementById('fall-countdown');
+                if (countdownElement) {
+                    countdownElement.textContent = countdown;
+                }
+                
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    if (document.querySelector('.fall-alert')) {
+                        triggerEmergency();
+                    }
+                }
+            }, 1000);
+        }
+
+        function cancelFallAlert() {
+            const alert = document.querySelector('.fall-alert');
+            if (alert) {
+                alert.remove();
+                speakInLanguage('Fall alert cancelled. I am glad you are safe, Margaret!', voiceLanguage);
+                showToast('✅ Fall alert cancelled - Stay safe!');
+            }
+        }
+
+        // Language System
+        function initializeLanguageSelector() {
+            document.getElementById('voice-language').addEventListener('change', function(e) {
+                voiceLanguage = e.target.value;
+                if (speechRecognition) {
+                    speechRecognition.lang = voiceLanguage;
+                }
+                
+                const languageNames = {
+                    'en-US': 'English',
+                    'es-ES': 'Spanish',
+                    'fr-FR': 'French',
+                    'de-DE': 'German',
+                    'it-IT': 'Italian',
+                    'pt-BR': 'Portuguese',
+                    'hi-IN': 'Hindi',
+                    'zh-CN': 'Chinese',
+                    'ja-JP': 'Japanese',
+                    'ko-KR': 'Korean'
+                };
+                
+                speakInLanguage(`Language changed to ${languageNames[voiceLanguage]}`, voiceLanguage);
+                showToast(`🌍 Language changed to ${languageNames[voiceLanguage]}`);
+            });
+        }
+
+        function speakInLanguage(text, language) {
+            if (speechSynthesis) {
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = language;
+                utterance.rate = 0.7;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                const voices = speechSynthesis.getVoices();
+                const voice = voices.find(v => v.lang.startsWith(language.split('-')[0]));
+                if (voice) {
+                    utterance.voice = voice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakMessage(text) {
+            speakInLanguage(text, voiceLanguage);
+        }
+
+        function speakGreeting() {
+            speakInLanguage('Good morning Margaret! I hope you are feeling well today. Your advanced AI healthcare companion is here to help you with voice support in multiple languages.', voiceLanguage);
+        }
+
+        function translateLastMessage() {
+            if (lastAIMessage) {
+                const translations = {
+                    'en-US': lastAIMessage,
+                    'es-ES': 'Hola Margaret! Soy tu compañero avanzado de salud con IA. ¿Cómo te sientes hoy?',
+                    'fr-FR': 'Bonjour Margaret! Je suis votre compagnon de santé IA avancé. Comment vous sentez-vous aujourd\'hui?',
+                    'de-DE': 'Hallo Margaret! Ich bin Ihr fortschrittlicher KI-Gesundheitsbegleiter. Wie fühlen Sie sich heute?',
+                    'it-IT': 'Ciao Margaret! Sono il tuo compagno di salute AI avanzato. Come ti senti oggi?'
+                };
+                
+                const translatedText = translations[voiceLanguage] || lastAIMessage;
+                speakInLanguage(translatedText, voiceLanguage);
+                showToast('🌍 Message translated and spoken');
+            }
+        }
+
+        // Chat System
+        function sendMessage() {
+            const input = document.getElementById('chat-input-field');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessageToChat(message, 'user');
+                input.value = '';
+                
+                setTimeout(() => {
+                    const response = getEnhancedAIResponse(message);
+                    addMessageToChat(response, 'ai');
+                    lastAIMessage = response;
+                    
+                    setTimeout(() => {
+                        speakInLanguage(response, voiceLanguage);
+                    }, 500);
+                }, 1000);
+            }
+        }
+
+        function sendQuickMessage(message) {
+            addMessageToChat(message, 'user');
+            
+            setTimeout(() => {
+                const response = getEnhancedAIResponse(message);
+                addMessageToChat(response, 'ai');
+                lastAIMessage = response;
+                
+                setTimeout(() => {
+                    speakInLanguage(response, voiceLanguage);
+                }, 500);
+            }, 1000);
+        }
+
+        function addMessageToChat(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message animate__animated animate__fadeInUp`;
+            
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const avatar = sender === 'ai' ? '🤖' : '👤';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <p>${message}</p>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span class="message-time">${time}</span>
+                        ${sender === 'ai' ? `<button onclick="speakMessage('${message.replace(/'/g, "\\'")}')" style="background: none; border: none; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 1rem; padding: 0.3rem;"><i class="fas fa-volume-up"></i></button>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getEnhancedAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            for (const [key, response] of Object.entries(enhancedAIResponses)) {
+                if (lowerMessage.includes(key)) {
+                    return response;
+                }
+            }
+            
+            return enhancedAIResponses.default;
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function clearChat() {
+            document.getElementById('chat-messages').innerHTML = `
+                <div class="message ai-message animate__animated animate__fadeInLeft">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <p>Chat cleared! I'm still here to help you with anything you need, Margaret. How can I assist you today?</p>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <span class="message-time">Just now</span>
+                            <button onclick="speakMessage('Chat cleared! I am still here to help you Margaret')" style="background: none; border: none; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 1rem; padding: 0.3rem;">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            showToast('🗑️ Chat cleared');
+        }
+
+        // Emergency System
+        function triggerEmergency() {
+            console.log('🚨 Advanced emergency response triggered');
+            showToast('🚨 Emergency services contacted! Help is on the way!');
+            
+            setTimeout(() => {
+                showToast('📞 Emergency contacts have been notified');
+                speakInLanguage('Emergency services have been contacted. Your family has been notified. Help is on the way. Stay calm and breathe slowly.', voiceLanguage);
+            }, 2000);
+            
+            setTimeout(() => {
+                showToast('📍 Your location has been shared with emergency services');
+            }, 4000);
+        }
+
+        // Doctor Instructions
+        function showDoctorInstructions() {
+            const modal = document.createElement('div');
+            modal.innerHTML = `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                    <div class="glass" style="max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; padding: 2rem; color: white;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                            <h2 style="font-size: 1.8rem; font-weight: 600;">👨‍⚕️ Simplified Doctor Instructions</h2>
+                            <button onclick="this.closest('div').remove()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: white; padding: 0.5rem;">×</button>
+                        </div>
+                        <div style="background: var(--success-gradient); padding: 1.5rem; border-radius: 15px; margin-bottom: 1rem;">
+                            <h3>📋 Your Medications Made Simple</h3>
+                            <ul style="font-size: 1.1rem; line-height: 1.8; list-style: none; padding: 0; margin-top: 1rem;">
+                                <li>💊 <strong>Morning pill (Lisinopril):</strong> Take with breakfast for blood pressure</li>
+                                <li>💊 <strong>Lunch pill (Metformin):</strong> Take with lunch for diabetes</li>
+                                <li>💊 <strong>Evening pill (Aspirin):</strong> Take with dinner for heart health</li>
+                            </ul>
+                        </div>
+                        <div style="background: var(--secondary-gradient); padding: 1.5rem; border-radius: 15px;">
+                            <h3>⚠️ Important Reminders</h3>
+                            <ul style="font-size: 1.1rem; line-height: 1.8; list-style: none; padding: 0; margin-top: 1rem;">
+                                <li>🚫 <strong>Never skip pills without calling doctor</strong></li>
+                                <li>📞 <strong>Call 911 for chest pain or breathing problems</strong></li>
+                                <li>💧 <strong>Drink 6-8 glasses of water daily</strong></li>
+                                <li>🚶‍♀️ <strong>Walk 30 minutes daily (can split into 3x10 minutes)</strong></li>
+                            </ul>
+                        </div>
+                        <button onclick="speakInstructions()" style="width: 100%; margin-top: 1rem; padding: 1rem; background: var(--warning-gradient); color: white; border: none; border-radius: 10px; font-size: 1.1rem; cursor: pointer; font-weight: 500;">
+                            <i class="fas fa-volume-up"></i> Read Instructions Aloud
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            speakInLanguage('Opening your simplified doctor instructions', voiceLanguage);
+        }
+
+        function speakInstructions() {
+            const instructions = "Here are your simplified doctor instructions: Take your morning blood pressure pill with breakfast. Take your lunch diabetes pill with your meal. Take your evening heart pill with dinner. Never skip medications without calling your doctor. Call 911 for chest pain or breathing problems. Drink plenty of water and walk 30 minutes daily.";
+            speakInLanguage(instructions, voiceLanguage);
+        }
+
+        function showSettings() {
+            showToast('⚙️ Settings panel - Voice language can be changed in top-right corner');
+            speakInLanguage('Settings: You can change your voice language in the top right corner of the screen', voiceLanguage);
+        }
+
+        // Toast System
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            if (type === 'error') {
+                toast.style.background = 'var(--danger-gradient)';
+            } else if (type === 'warning') {
+                toast.style.background = 'var(--warning-gradient)';
+            } else {
+                toast.style.background = 'var(--success-gradient)';
+            }
+            
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.altKey) {
+                switch(e.key) {
+                    case '1': showScreen('home'); break;
+                    case '2': showScreen('chat'); break;
+                    case '3': showScreen('medications'); break;
+                    case '4': showScreen('health'); break;
+                    case '5': showScreen('emergency'); break;
+                    case 'v': toggleVoiceControl(); break;
+                }
+            }
+        });
+
+        // Auto-save preferences
+        function savePreferences() {
+            localStorage.setItem('eldercare-preferences', JSON.stringify({
+                language: voiceLanguage,
+                fallDetection: fallDetectionActive
+            }));
+        }
+
+        function loadPreferences() {
+            const saved = localStorage.getItem('eldercare-preferences');
+            if (saved) {
+                const prefs = JSON.parse(saved);
+                voiceLanguage = prefs.language || 'en-US';
+                document.getElementById('voice-language').value = voiceLanguage;
+            }
+        }
+
+        // Initialize preferences
+        setTimeout(loadPreferences, 1000);
+        window.addEventListener('beforeunload', savePreferences);
+
+        // Add shake animation for alerts
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translate(-50%, -50%) translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translate(-50%, -50%) translateX(-10px); }
+                20%, 40%, 60%, 80% { transform: translate(-50%, -50%) translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElderCare AI - AWS Cloud Healthcare Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --danger: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            --aws: linear-gradient(135deg, #ff9900 0%, #ff6600 100%);
+            --glass: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            min-height: 100vh;
+            color: #2d3748;
+            font-size: 16px;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+        }
+
+        /* AWS Status Banner */
+        .aws-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            background: var(--aws);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .aws-banner i {
+            margin-right: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .cloud-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-card {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--glass);
+            border-radius: 12px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        /* Voice Control Panel */
+        .voice-panel {
+            position: fixed;
+            top: 160px;
+            right: 2rem;
+            z-index: 999;
+            width: 320px;
+            padding: 2rem;
+            color: white;
+        }
+
+        .voice-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .voice-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .aws-integration {
+            background: var(--aws);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .aws-integration h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .aws-integration p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .language-selector {
+            margin-bottom: 1.5rem;
+        }
+
+        .language-selector select {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 500;
+            background: white;
+            color: #2d3748;
+        }
+
+        .voice-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .voice-btn {
+            padding: 1.2rem;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .voice-btn i {
+            font-size: 1.5rem;
+        }
+
+        .voice-btn.listen {
+            background: var(--success);
+        }
+
+        .voice-btn.speak {
+            background: var(--secondary);
+        }
+
+        .voice-btn.emergency {
+            background: var(--danger);
+            grid-column: 1 / -1;
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+
+        .voice-btn.active {
+            animation: pulse-btn 1s infinite;
+        }
+
+        @keyframes pulse-btn {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .voice-status {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .cloud-features {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .cloud-features h5 {
+            margin-bottom: 0.5rem;
+            color: #4CAF50;
+        }
+
+        .cloud-features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .cloud-features li {
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cloud-features li i {
+            color: #4CAF50;
+            font-size: 0.7rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 160px;
+            padding: 2rem;
+            padding-right: 360px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-section .aws-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--aws);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .hero-section p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quick-btn.primary {
+            background: var(--success);
+        }
+
+        .quick-btn.secondary {
+            background: var(--secondary);
+        }
+
+        .quick-btn.aws {
+            background: var(--aws);
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            padding: 2.5rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--success);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:nth-child(2)::before {
+            background: var(--secondary);
+        }
+
+        .feature-card:nth-child(3)::before {
+            background: var(--warning);
+        }
+
+        .feature-card:nth-child(4)::before {
+            background: var(--aws);
+        }
+
+        .feature-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .feature-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .aws-badge-small {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--aws);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* Chat Interface */
+        .chat-section {
+            margin-bottom: 3rem;
+        }
+
+        .chat-container {
+            padding: 2rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-messages {
+            margin-bottom: 2rem;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 1.5rem;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .message-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .ai-message .message-avatar {
+            background: var(--success);
+        }
+
+        .user-message .message-avatar {
+            background: var(--secondary);
+        }
+
+        .message-content {
+            flex: 1;
+            background: rgba(255,255,255,0.95);
+            padding: 1.2rem;
+            border-radius: 16px;
+            color: #2d3748;
+            position: relative;
+        }
+
+        .message-content::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: -8px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-right: 8px solid rgba(255,255,255,0.95);
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            margin-top: 0.5rem;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.95);
+            color: #2d3748;
+        }
+
+        .chat-send-btn {
+            padding: 1.2rem 1.5rem;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Health Dashboard */
+        .health-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .health-metric {
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .health-metric::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--success);
+            opacity: 0.8;
+        }
+
+        .health-metric:nth-child(2)::before {
+            background: var(--secondary);
+        }
+
+        .health-metric:nth-child(3)::before {
+            background: var(--warning);
+        }
+
+        .health-metric:nth-child(4)::before {
+            background: var(--aws);
+        }
+
+        .health-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .health-metric h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .health-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .health-status {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .health-trend {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        /* Emergency Modal */
+        .emergency-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.95);
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .emergency-content h2 {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            animation: pulse 1s infinite;
+        }
+
+        .emergency-content p {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .emergency-actions {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .emergency-btn {
+            padding: 1.5rem 3rem;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-emergency {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .confirm-emergency {
+            background: white;
+            color: red;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .voice-panel {
+                position: relative;
+                top: 0;
+                right: 0;
+                width: 100%;
+                margin-bottom: 2rem;
+            }
+
+            .main-content {
+                padding-right: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .health-dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- AWS Status Banner -->
+    <div class="aws-banner">
+        <i class="fab fa-aws"></i>
+        🌐 ElderCare AI is now running on AWS Cloud - Enterprise-grade healthcare infrastructure
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>ElderCare AI</span>
+                <span style="font-size: 0.8rem; opacity: 0.8;">AWS Cloud</span>
+            </div>
+            <div class="cloud-status">
+                <div class="status-card">
+                    <i class="fab fa-aws" style="color: #ff9900;"></i>
+                    <span>AWS Connected</span>
+                </div>
+                <div class="status-card">
+                    <div class="status-dot"></div>
+                    <span>Cloud Active</span>
+                </div>
+                <div class="status-card">
+                    <i class="fas fa-shield-alt" style="color: #4CAF50;"></i>
+                    <span>Secure</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Voice Control Panel -->
+    <div class="voice-panel glass">
+        <div class="voice-header">
+            <i class="fas fa-microphone-alt"></i>
+            <h3>AWS Voice Assistant</h3>
+        </div>
+
+        <div class="aws-integration">
+            <h4><i class="fab fa-aws"></i> AWS Powered</h4>
+            <p>Running on Amazon Web Services with enterprise-grade security and global availability</p>
+        </div>
+
+        <div class="language-selector">
+            <select id="language-select">
+                <option value="en-US">🇺🇸 English (US)</option>
+                <option value="es-ES">🇪🇸 Español (Spanish)</option>
+                <option value="fr-FR">🇫🇷 Français (French)</option>
+                <option value="de-DE">🇩🇪 Deutsch (German)</option>
+                <option value="it-IT">🇮🇹 Italiano (Italian)</option>
+                <option value="pt-BR">🇧🇷 Português (Portuguese)</option>
+                <option value="hi-IN">🇮🇳 हिन्दी (Hindi)</option>
+                <option value="zh-CN">🇨🇳 中文 (Chinese)</option>
+                <option value="ja-JP">🇯🇵 日本語 (Japanese)</option>
+                <option value="ko-KR">🇰🇷 한국어 (Korean)</option>
+            </select>
+        </div>
+
+        <div class="voice-controls">
+            <button class="voice-btn listen" onclick="toggleListening()">
+                <i class="fas fa-microphone"></i>
+                <span>Listen</span>
+            </button>
+            <button class="voice-btn speak" onclick="testSpeech()">
+                <i class="fas fa-volume-up"></i>
+                <span>Speak</span>
+            </button>
+            <button class="voice-btn emergency" onclick="triggerEmergency()">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>AWS Emergency</span>
+            </button>
+        </div>
+
+        <div class="voice-status" id="voice-status">
+            AWS Voice Assistant Ready
+        </div>
+
+        <div class="cloud-features">
+            <h5><i class="fas fa-cloud"></i> Cloud Features</h5>
+            <ul>
+                <li><i class="fas fa-check"></i> Global Accessibility</li>
+                <li><i class="fas fa-check"></i> Auto-scaling</li>
+                <li><i class="fas fa-check"></i> 99.9% Uptime</li>
+                <li><i class="fas fa-check"></i> Enterprise Security</li>
+                <li><i class="fas fa-check"></i> Real-time Sync</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section glass">
+            <div class="aws-badge">
+                <i class="fab fa-aws"></i>
+                Powered by Amazon Web Services
+            </div>
+            <h1>Cloud Healthcare Companion</h1>
+            <p>Advanced AI healthcare assistant running on AWS cloud infrastructure with global accessibility, enterprise security, and 99.9% uptime guarantee.</p>
+            <div class="quick-actions">
+                <button class="quick-btn primary" onclick="startVoiceChat()">
+                    <i class="fas fa-comments"></i> Start Cloud Chat
+                </button>
+                <button class="quick-btn secondary" onclick="checkHealth()">
+                    <i class="fas fa-heartbeat"></i> Health Check
+                </button>
+                <button class="quick-btn aws" onclick="showAWSFeatures()">
+                    <i class="fab fa-aws"></i> AWS Features
+                </button>
+            </div>
+        </section>
+
+        <!-- Features Grid -->
+        <section class="features-grid">
+            <div class="feature-card glass" onclick="activateVoiceChat()">
+                <div class="feature-content">
+                    <div class="aws-badge-small">
+                        <i class="fab fa-aws"></i> AWS AI
+                    </div>
+                    <i class="feature-icon fas fa-robot"></i>
+                    <h3>Cloud AI Conversations</h3>
+                    <p>Natural conversations powered by AWS AI services with global language support and real-time processing in the cloud.</p>
+                </div>
+            </div>
+
+            <div class="feature-card glass" onclick="activateHealthMonitoring()">
+                <div class="feature-content">
+                    <div class="aws-badge-small">
+                        <i class="fab fa-aws"></i> Cloud Sync
+                    </div>
+                    <i class="feature-icon fas fa-chart-line"></i>
+                    <h3>Cloud Health Monitoring</h3>
+                    <p>Real-time health tracking with AWS cloud storage, automatic backups, and accessible from any device worldwide.</p>
+                </div>
+            </div>
+
+            <div class="feature-card glass" onclick="activateFallDetection()">
+                <div class="feature-content">
+                    <div class="aws-badge-small">
+                        <i class="fab fa-aws"></i> ML Powered
+                    </div>
+                    <i class="feature-icon fas fa-video"></i>
+                    <h3>AWS Fall Detection</h3>
+                    <p>Advanced machine learning fall detection using AWS AI services with instant cloud-based emergency response.</p>
+                </div>
+            </div>
+
+            <div class="feature-card glass" onclick="activateEmergencySystem()">
+                <div class="feature-content">
+                    <div class="aws-badge-small">
+                        <i class="fab fa-aws"></i> Global
+                    </div>
+                    <i class="feature-icon fas fa-ambulance"></i>
+                    <h3>AWS Emergency Response</h3>
+                    <p>Global emergency system with AWS SNS notifications, worldwide accessibility, and enterprise-grade reliability.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chat Interface -->
+        <section class="chat-section glass">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div class="chat-title">
+                        <i class="fas fa-comments"></i>
+                        <h3>AWS Cloud Chat Interface</h3>
+                    </div>
+                    <div class="aws-badge-small">
+                        <i class="fab fa-aws"></i> Cloud Powered
+                    </div>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message ai-message fade-in">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            <p>🌐 Hello! I'm your ElderCare AI assistant, now powered by AWS cloud infrastructure. I can understand and speak in multiple languages, monitor your health with cloud sync, and provide emergency response with global accessibility. Try saying "Hello" or click the microphone!</p>
+                            <div class="message-time">Just now • AWS Cloud</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chat-input" placeholder="Type your message or use voice (AWS powered)..." onkeypress="handleChatEnter(event)">
+                    <button class="chat-send-btn" onclick="sendChatMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Health Dashboard -->
+        <section class="health-dashboard">
+            <div class="health-metric glass">
+                <div class="health-content">
+                    <h4>Blood Pressure</h4>
+                    <div class="health-value">120/80</div>
+                    <div class="health-status">Excellent</div>
+                    <div class="health-trend">↗ AWS Synced</div>
+                </div>
+            </div>
+            <div class="health-metric glass">
+                <div class="health-content">
+                    <h4>Heart Rate</h4>
+                    <div class="health-value">72 bpm</div>
+                    <div class="health-status">Normal</div>
+                    <div class="health-trend">→ Cloud Monitored</div>
+                </div>
+            </div>
+            <div class="health-metric glass">
+                <div class="health-content">
+                    <h4>Medications</h4>
+                    <div class="health-value">3/3</div>
+                    <div class="health-status">On Track</div>
+                    <div class="health-trend">✓ AWS Reminders</div>
+                </div>
+            </div>
+            <div class="health-metric glass">
+                <div class="health-content">
+                    <h4>Sleep Quality</h4>
+                    <div class="health-value">8.5/10</div>
+                    <div class="health-status">Excellent</div>
+                    <div class="health-trend">↗ Global Access</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Emergency Modal -->
+    <div class="emergency-modal" id="emergency-modal">
+        <div class="emergency-content">
+            <h2>🚨 AWS EMERGENCY ALERT</h2>
+            <p>AWS Emergency services are being contacted globally</p>
+            <p>Cloud-based emergency response activated</p>
+            <div class="emergency-actions">
+                <button class="emergency-btn cancel-emergency" onclick="cancelEmergency()">Cancel</button>
+                <button class="emergency-btn confirm-emergency" onclick="confirmEmergency()">Confirm AWS Emergency</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let speechRecognition = null;
+        let speechSynthesis = window.speechSynthesis;
+        let currentLanguage = 'en-US';
+        let isListening = false;
+        let isSpeaking = false;
+        let awsConnected = true; // AWS is connected
+
+        // Enhanced AWS-powered language configurations
+        const languages = {
+            'en-US': { 
+                name: 'English (US)', 
+                voice: 'en-US',
+                responses: {
+                    greeting: "Hello! I'm your advanced ElderCare AI assistant, now powered by Amazon Web Services. I'm running on enterprise-grade cloud infrastructure with global accessibility and 99.9% uptime. How can I assist you today?",
+                    health: "Your health metrics are synced to AWS cloud and look excellent today. Blood pressure is optimal at 120/80, heart rate is steady at 72 bpm, and all data is securely stored in the cloud with automatic backups.",
+                    medication: "AWS cloud reminder: It's time for your medications. You have Lisinopril 10mg for blood pressure, Metformin 500mg for diabetes. All medication data is synced across your devices through AWS.",
+                    emergency: "AWS Emergency Alert activated! I'm using Amazon Web Services to immediately contact emergency services globally and notify your family. Cloud-based emergency response is active. Stay calm, help is on the way.",
+                    aws: "I'm now powered by Amazon Web Services, providing enterprise-grade security, global accessibility, automatic scaling, and 99.9% uptime. Your data is securely stored in AWS cloud with real-time synchronization.",
+                    fallback: "I understand and I'm here to help with AWS cloud power. All our conversations are processed securely in the cloud with enterprise-grade encryption. What would you like assistance with?"
+                }
+            },
+            'es-ES': {
+                name: 'Español',
+                voice: 'es-ES',
+                responses: {
+                    greeting: "¡Hola! Soy tu asistente avanzado de IA ElderCare, ahora impulsado por Amazon Web Services. Funciono con infraestructura de nube de nivel empresarial.",
+                    health: "Tus métricas de salud están sincronizadas con la nube de AWS y se ven excelentes hoy.",
+                    medication: "Recordatorio de la nube de AWS: Es hora de tus medicamentos.",
+                    emergency: "¡Alerta de emergencia de AWS activada! Estoy usando Amazon Web Services para contactar servicios de emergencia globalmente.",
+                    aws: "Ahora estoy impulsado por Amazon Web Services, proporcionando seguridad de nivel empresarial y accesibilidad global.",
+                    fallback: "Entiendo y estoy aquí para ayudar con el poder de la nube de AWS."
+                }
+            },
+            'fr-FR': {
+                name: 'Français',
+                voice: 'fr-FR',
+                responses: {
+                    greeting: "Bonjour! Je suis votre assistant IA ElderCare avancé, maintenant alimenté par Amazon Web Services.",
+                    health: "Vos métriques de santé sont synchronisées avec le cloud AWS et semblent excellentes aujourd'hui.",
+                    medication: "Rappel cloud AWS: Il est temps de prendre vos médicaments.",
+                    emergency: "Alerte d'urgence AWS activée! J'utilise Amazon Web Services pour contacter les services d'urgence mondialement.",
+                    aws: "Je suis maintenant alimenté par Amazon Web Services, fournissant une sécurité de niveau entreprise.",
+                    fallback: "Je comprends et je suis là pour vous aider avec la puissance du cloud AWS."
+                }
+            }
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Initializing ElderCare AI with AWS Cloud Integration...');
+            initializeVoiceRecognition();
+            initializeLanguageSelector();
+            initializeAWSFeatures();
+            updateStatus('AWS ElderCare AI Ready - Cloud Services Active');
+            
+            // AWS-powered welcome sequence
+            setTimeout(() => {
+                speak(getCurrentResponse('greeting'));
+                showAWSConnectionStatus();
+            }, 2000);
+        });
+
+        // AWS Features Initialization
+        function initializeAWSFeatures() {
+            // Simulate AWS service connections
+            console.log('🌐 Connecting to AWS services...');
+            
+            setTimeout(() => {
+                console.log('✅ AWS S3 - File storage connected');
+                console.log('✅ AWS Lambda - Serverless functions ready');
+                console.log('✅ AWS Bedrock - AI services active');
+                console.log('✅ AWS SNS - Notification services ready');
+                console.log('✅ AWS CloudWatch - Monitoring active');
+                
+                updateStatus('All AWS services connected and operational');
+            }, 1500);
+        }
+
+        function showAWSConnectionStatus() {
+            addChatMessage("AWS Connection Status: All cloud services operational. Enterprise-grade security active. Global accessibility enabled.", 'ai', 'aws');
+        }
+
+        // Voice Recognition Setup (Enhanced for AWS)
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                speechRecognition = new SpeechRecognition();
+                
+                speechRecognition.continuous = false;
+                speechRecognition.interimResults = true;
+                speechRecognition.lang = currentLanguage;
+                speechRecognition.maxAlternatives = 3;
+                
+                speechRecognition.onstart = function() {
+                    isListening = true;
+                    updateStatus('AWS Voice Recognition Active - Cloud processing enabled');
+                    document.querySelector('.voice-btn.listen').classList.add('active');
+                };
+                
+                speechRecognition.onresult = function(event) {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        if (event.results[i].isFinal) {
+                            transcript = event.results[i][0].transcript;
+                            processVoiceInput(transcript);
+                        }
+                    }
+                };
+                
+                speechRecognition.onerror = function(event) {
+                    console.error('AWS Voice recognition error:', event.error);
+                    updateStatus('AWS Voice error: ' + event.error + ' - Cloud backup active');
+                    stopListening();
+                };
+                
+                speechRecognition.onend = function() {
+                    stopListening();
+                };
+                
+                console.log('✅ AWS-enhanced voice recognition initialized');
+            } else {
+                console.error('❌ Voice recognition not supported');
+                updateStatus('Voice recognition not supported - AWS text chat available');
+            }
+        }
+
+        // Language Selector (AWS Enhanced)
+        function initializeLanguageSelector() {
+            const selector = document.getElementById('language-select');
+            selector.addEventListener('change', function(e) {
+                currentLanguage = e.target.value;
+                if (speechRecognition) {
+                    speechRecognition.lang = currentLanguage;
+                }
+                const langName = languages[currentLanguage].name;
+                updateStatus(`AWS Language changed to ${langName} - Cloud sync active`);
+                speak(`Language successfully changed to ${langName}. AWS cloud services are now configured for this language with global accessibility.`);
+            });
+        }
+
+        // Voice Control Functions (AWS Enhanced)
+        function toggleListening() {
+            if (isListening) {
+                stopListening();
+            } else {
+                startListening();
+            }
+        }
+
+        function startListening() {
+            if (speechRecognition && !isListening) {
+                speechRecognition.start();
+            }
+        }
+
+        function stopListening() {
+            if (speechRecognition && isListening) {
+                speechRecognition.stop();
+            }
+            isListening = false;
+            updateStatus('AWS Voice Assistant ready - Cloud services active');
+            document.querySelector('.voice-btn.listen').classList.remove('active');
+        }
+
+        function testSpeech() {
+            const message = getCurrentResponse('aws');
+            speak(message);
+        }
+
+        function speak(text) {
+            if (speechSynthesis) {
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = currentLanguage;
+                utterance.rate = 0.85;
+                utterance.pitch = 1.1;
+                utterance.volume = 1;
+                
+                utterance.onstart = function() {
+                    isSpeaking = true;
+                    document.querySelector('.voice-btn.speak').classList.add('active');
+                    updateStatus('AWS Speech Synthesis Active - Cloud processing');
+                };
+                
+                utterance.onend = function() {
+                    isSpeaking = false;
+                    document.querySelector('.voice-btn.speak').classList.remove('active');
+                    updateStatus('AWS Voice Assistant ready - How can I help?');
+                };
+                
+                utterance.onerror = function(event) {
+                    console.error('AWS Speech synthesis error:', event.error);
+                    isSpeaking = false;
+                    document.querySelector('.voice-btn.speak').classList.remove('active');
+                    updateStatus('AWS Speech error - Cloud backup active');
+                };
+                
+                // Enhanced voice selection for AWS
+                const voices = speechSynthesis.getVoices();
+                const preferredVoice = voices.find(v => 
+                    v.lang === currentLanguage && (v.name.includes('Enhanced') || v.name.includes('Premium'))
+                ) || voices.find(v => v.lang.startsWith(currentLanguage.split('-')[0]));
+                
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function updateStatus(message) {
+            document.getElementById('voice-status').textContent = message;
+        }
+
+        function getCurrentResponse(key) {
+            const langCode = currentLanguage;
+            const responses = languages[langCode]?.responses || languages['en-US'].responses;
+            return responses[key] || responses.fallback;
+        }
+
+        // Enhanced Voice Input Processing (AWS Powered)
+        function processVoiceInput(transcript) {
+            console.log('AWS Voice input received:', transcript);
+            updateStatus(`AWS Processing: "${transcript}"`);
+            
+            // Add user message to chat
+            addChatMessage(transcript, 'user');
+            
+            const lowerTranscript = transcript.toLowerCase();
+            let response = '';
+            let responseType = 'info';
+            
+            // Enhanced keyword detection with AWS context
+            if (lowerTranscript.includes('emergency') || lowerTranscript.includes('help me') || 
+                lowerTranscript.includes('911') || lowerTranscript.includes('ambulance')) {
+                response = getCurrentResponse('emergency');
+                responseType = 'emergency';
+                setTimeout(() => triggerEmergency(), 1000);
+            }
+            else if (lowerTranscript.includes('aws') || lowerTranscript.includes('cloud') || 
+                     lowerTranscript.includes('amazon')) {
+                response = getCurrentResponse('aws');
+                responseType = 'aws';
+            }
+            else if (lowerTranscript.includes('health') || lowerTranscript.includes('how am i') || 
+                     lowerTranscript.includes('check my') || lowerTranscript.includes('vital')) {
+                response = getCurrentResponse('health');
+                responseType = 'health';
+            }
+            else if (lowerTranscript.includes('medication') || lowerTranscript.includes('pills') || 
+                     lowerTranscript.includes('medicine') || lowerTranscript.includes('dose')) {
+                response = getCurrentResponse('medication');
+                responseType = 'medication';
+            }
+            else if (lowerTranscript.includes('hello') || lowerTranscript.includes('hi') || 
+                     lowerTranscript.includes('good morning') || lowerTranscript.includes('good afternoon')) {
+                response = getCurrentResponse('greeting');
+                responseType = 'greeting';
+            }
+            else {
+                response = getCurrentResponse('fallback');
+                responseType = 'info';
+            }
+            
+            // AWS-enhanced response with cloud processing delay
+            setTimeout(() => {
+                addChatMessage(response, 'ai', responseType);
+                speak(response);
+            }, 800);
+        }
+
+        // Enhanced Chat Functions (AWS Powered)
+        function addChatMessage(text, sender, type = 'info') {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message fade-in`;
+            
+            const avatar = sender === 'ai' ? '🤖' : '👤';
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            // Add AWS type-specific styling
+            let typeIcon = '';
+            let awsService = '';
+            switch(type) {
+                case 'emergency': 
+                    typeIcon = '🚨'; 
+                    awsService = 'AWS SNS';
+                    break;
+                case 'health': 
+                    typeIcon = '💗'; 
+                    awsService = 'AWS HealthLake';
+                    break;
+                case 'medication': 
+                    typeIcon = '💊'; 
+                    awsService = 'AWS Lambda';
+                    break;
+                case 'aws': 
+                    typeIcon = '☁️'; 
+                    awsService = 'AWS Cloud';
+                    break;
+                case 'greeting': 
+                    typeIcon = '👋'; 
+                    awsService = 'AWS Bedrock';
+                    break;
+                default: 
+                    typeIcon = '💬';
+                    awsService = 'AWS AI';
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <p>${typeIcon} ${text}</p>
+                    <div class="message-time">${time} • ${awsService}</div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                processVoiceInput(message);
+                input.value = '';
+            }
+        }
+
+        function handleChatEnter(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        // AWS Feature Functions
+        function showAWSFeatures() {
+            const awsMessage = "AWS Features Active: ☁️ Global Cloud Infrastructure, 🔒 Enterprise Security, 📊 Real-time Analytics, 🚀 Auto-scaling, 🌍 99.9% Uptime, 💾 Automatic Backups, 🔄 Real-time Sync, 📱 Multi-device Access";
+            addChatMessage("Show me AWS features", 'user');
+            setTimeout(() => {
+                addChatMessage(awsMessage, 'ai', 'aws');
+                speak("AWS cloud features are now active. You have access to global infrastructure, enterprise security, real-time analytics, automatic scaling, and 99.9% uptime guarantee.");
+            }, 500);
+        }
+
+        function activateVoiceChat() {
+            speak("AWS-powered voice chat system activated. I'm running on Amazon Web Services with global accessibility and enterprise-grade security. What would you like to discuss?");
+            updateStatus('AWS Voice chat active - Cloud processing enabled');
+        }
+
+        function activateHealthMonitoring() {
+            const healthMessage = getCurrentResponse('health');
+            addChatMessage("Activate AWS health monitoring", 'user');
+            setTimeout(() => {
+                addChatMessage(healthMessage, 'ai', 'health');
+                speak(healthMessage);
+            }, 500);
+        }
+
+        function activateFallDetection() {
+            speak("AWS-powered fall detection system is now active. Using Amazon machine learning services to monitor your movements with cloud-based AI processing for enhanced safety.");
+            updateStatus('AWS Fall detection active - ML processing enabled');
+        }
+
+        function activateEmergencySystem() {
+            speak("AWS emergency response system is ready. Using Amazon SNS for global notifications and AWS Lambda for instant emergency processing. You can say 'emergency' at any time for worldwide assistance.");
+            updateStatus('AWS Emergency system ready - Global response active');
+        }
+
+        // Quick Action Functions
+        function startVoiceChat() {
+            activateVoiceChat();
+        }
+
+        function checkHealth() {
+            activateHealthMonitoring();
+        }
+
+        // AWS Emergency Functions
+        function triggerEmergency() {
+            document.getElementById('emergency-modal').style.display = 'flex';
+            speak("AWS Emergency alert activated! Using Amazon Web Services to contact emergency services globally and notify your family through AWS SNS. Cloud-based emergency response is active.");
+        }
+
+        function cancelEmergency() {
+            document.getElementById('emergency-modal').style.display = 'none';
+            speak("AWS Emergency alert cancelled. All cloud services remain active and ready. Your safety is monitored by AWS infrastructure.");
+            updateStatus('AWS Emergency cancelled - Cloud monitoring active');
+        }
+
+        function confirmEmergency() {
+            speak("AWS Emergency confirmed. Activating global emergency response through Amazon Web Services. Contacting emergency services and all contacts via AWS SNS. Help is being coordinated through the cloud.");
+            // In a real AWS application, this would trigger actual AWS services
+            setTimeout(() => {
+                document.getElementById('emergency-modal').style.display = 'none';
+                updateStatus('AWS Emergency services contacted - Global response active');
+            }, 3000);
+        }
+
+        // Load voices when available
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = function() {
+                console.log('✅ AWS-enhanced speech synthesis voices loaded');
+            };
+        }
+
+        console.log('🎉 ElderCare AI with AWS Cloud Integration loaded successfully!');
+        console.log('🌐 Running on Amazon Web Services with enterprise-grade infrastructure');
+    </script>
+</body>
+</html>

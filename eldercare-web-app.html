@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElderCare AI Companion - Advanced Healthcare Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        /* Complete CSS embedded for standalone file */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            font-size: 18px;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+
+        .loading-logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Screen Management */
+        .screen {
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* Login Screen */
+        .login-container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .app-logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .login-header h1 {
+            color: #2196F3;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1.2rem;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: #1976D2;
+        }
+
+        .demo-notice {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #e3f2fd;
+            border-radius: 8px;
+            color: #1976D2;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Main App Layout */
+        #main-app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: #f5f5f5;
+        }
+
+        /* Header */
+        .app-header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .header-left h1 {
+            color: #2196F3;
+            font-size: 1.8rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #666;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .btn-icon:hover {
+            background: #f0f0f0;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            padding-bottom: 100px;
+        }
+
+        .content-screen {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .content-screen.active {
+            display: block;
+        }
+
+        /* Home Screen */
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-section h2 {
+            font-size: 2.2rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-section p {
+            font-size: 1.3rem;
+            color: #666;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .action-card.emergency-card {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+        }
+
+        .action-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .action-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-card p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .health-summary {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .health-summary h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+        }
+
+        .health-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2196F3;
+        }
+
+        /* Chat Screen */
+        .chat-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .chat-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .chat-messages {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .message-avatar {
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #e3f2fd;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-content p {
+            background: #f0f0f0;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .ai-message .message-content p {
+            background: #e3f2fd;
+        }
+
+        .user-message {
+            flex-direction: row-reverse;
+        }
+
+        .user-message .message-content p {
+            background: #2196F3;
+            color: white;
+        }
+
+        .message-time {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+        }
+
+        .btn-send {
+            padding: 1rem 1.5rem;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .quick-responses {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .quick-response {
+            padding: 0.8rem 1.2rem;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .quick-response:hover {
+            background: #2196F3;
+            color: white;
+            border-color: #2196F3;
+        }
+
+        /* Emergency Screen */
+        .emergency-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .emergency-button-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .emergency-button {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 68, 68, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .emergency-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 68, 68, 0.4);
+        }
+
+        .emergency-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .emergency-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .emergency-text p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 1rem;
+            box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.8rem;
+            border-radius: 12px;
+            transition: all 0.3s;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .nav-item i {
+            font-size: 1.5rem;
+        }
+
+        .nav-item.active {
+            background: #e3f2fd;
+            color: #2196F3;
+        }
+
+        .nav-item.emergency {
+            color: #ff4444;
+        }
+
+        .nav-item.emergency.active {
+            background: #ffebee;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4CAF50;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1002;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translate(-50%, 100%);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .content {
+                padding: 1rem;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .emergency-button {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .emergency-icon {
+                font-size: 3rem;
+            }
+            
+            .emergency-text h3 {
+                font-size: 1.5rem;
+            }
+            
+            .app-header {
+                padding: 1rem;
+            }
+        }
+
+        /* Demo Info Panel */
+        .demo-info {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(33, 150, 243, 0.9);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            max-width: 300px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .demo-info h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .demo-info ul {
+            margin-left: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-info li {
+            margin-bottom: 0.2rem;
+        }
+
+        .close-demo-info {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Demo Info Panel -->
+    <div id="demo-info" class="demo-info">
+        <button class="close-demo-info" onclick="closeDemoInfo()">×</button>
+        <h4>🏥 ElderCare AI Companion Demo</h4>
+        <ul>
+            <li>✅ Complete healthcare app</li>
+            <li>🤖 AI companion chat</li>
+            <li>💊 Medication management</li>
+            <li>🚨 Emergency response</li>
+            <li>📊 Health monitoring</li>
+            <li>🎨 Elderly-friendly design</li>
+        </ul>
+        <p><strong>Login:</strong> demo@eldercare.com / demo123</p>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">🏥</div>
+            <h2>ElderCare AI Companion</h2>
+            <div class="loading-spinner"></div>
+            <p>Loading your healthcare companion...</p>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen" style="display: none;">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="app-logo">🏥</div>
+                <h1>ElderCare AI Companion</h1>
+                <p>Your trusted healthcare companion</p>
+            </div>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" value="demo@eldercare.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" value="demo123">
+                </div>
+                
+                <button class="btn-primary" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+                
+                <div class="demo-notice">
+                    <i class="fas fa-info-circle"></i>
+                    This is a live demo. Use the pre-filled credentials to explore all features.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="screen" style="display: none;">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>🏥 ElderCare</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span>Welcome, Margaret</span>
+                    <button class="btn-icon" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="showScreen('home')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('chat')">
+                <i class="fas fa-comments"></i>
+                <span>Chat</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('medications')">
+                <i class="fas fa-pills"></i>
+                <span>Medications</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('health')">
+                <i class="fas fa-heart"></i>
+                <span>Health</span>
+            </button>
+            <button class="nav-item emergency" onclick="showScreen('emergency')">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Emergency</span>
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <main class="content">
+            <!-- Home Screen -->
+            <div id="home-content" class="content-screen active">
+                <div class="welcome-section">
+                    <h2>Good Morning, Margaret! 🌅</h2>
+                    <p>How are you feeling today?</p>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="action-card" onclick="showScreen('chat')">
+                        <div class="action-icon">🤖</div>
+                        <h3>Talk to AI Companion</h3>
+                        <p>Chat with your caring AI friend</p>
+                    </div>
+
+                    <div class="action-card" onclick="showScreen('medications')">
+                        <div class="action-icon">💊</div>
+                        <h3>My Medications</h3>
+                        <p>2 medications due today</p>
+                    </div>
+
+                    <div class="action-card" onclick="showScreen('health')">
+                        <div class="action-icon">📊</div>
+                        <h3>Health Tracking</h3>
+                        <p>Log your vital signs</p>
+                    </div>
+
+                    <div class="action-card emergency-card" onclick="showScreen('emergency')">
+                        <div class="action-icon">🚨</div>
+                        <h3>Emergency Help</h3>
+                        <p>Get help immediately</p>
+                    </div>
+                </div>
+
+                <div class="health-summary">
+                    <h3>Today's Health Summary</h3>
+                    <div class="health-stats">
+                        <div class="stat">
+                            <span class="stat-label">Blood Pressure</span>
+                            <span class="stat-value">120/80</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Heart Rate</span>
+                            <span class="stat-value">72 bpm</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Steps</span>
+                            <span class="stat-value">3,247</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Screen -->
+            <div id="chat-content" class="content-screen">
+                <div class="chat-header">
+                    <h2>🤖 AI Companion</h2>
+                    <p>Your caring digital friend</p>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message ai-message">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            <p>Hello Margaret! I'm here to chat and help you with anything you need. How are you feeling today?</p>
+                            <span class="message-time">Just now</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input">
+                    <input type="text" id="chat-input-field" placeholder="Type your message..." onkeypress="handleChatKeyPress(event)">
+                    <button class="btn-send" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+
+                <div class="quick-responses">
+                    <button class="quick-response" onclick="sendQuickMessage('How are you?')">How are you?</button>
+                    <button class="quick-response" onclick="sendQuickMessage('I feel lonely')">I feel lonely</button>
+                    <button class="quick-response" onclick="sendQuickMessage('Tell me a joke')">Tell me a joke</button>
+                    <button class="quick-response" onclick="sendQuickMessage('I need help')">I need help</button>
+                </div>
+            </div>
+
+            <!-- Medications Screen -->
+            <div id="medications-content" class="content-screen">
+                <div style="text-align: center; padding: 3rem;">
+                    <div style="font-size: 4rem; margin-bottom: 2rem;">💊</div>
+                    <h2>Medication Management</h2>
+                    <p style="font-size: 1.2rem; color: #666; margin: 1rem 0;">Smart medication reminders and tracking system</p>
+                    <div style="background: white; padding: 2rem; border-radius: 16px; margin: 2rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <h3>Today's Medications</h3>
+                        <div style="margin: 1rem 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #f0f0f0;">
+                                <div>
+                                    <strong>Lisinopril 10mg</strong><br>
+                                    <small>For blood pressure - 8:00 AM</small>
+                                </div>
+                                <button style="background: #4CAF50; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;" onclick="showToast('✅ Medication marked as taken!')">Take</button>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem;">
+                                <div>
+                                    <strong>Metformin 500mg</strong><br>
+                                    <small>For diabetes - 12:00 PM</small>
+                                </div>
+                                <button style="background: #4CAF50; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;" onclick="showToast('✅ Medication marked as taken!')">Take</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Screen -->
+            <div id="health-content" class="content-screen">
+                <div style="text-align: center; padding: 3rem;">
+                    <div style="font-size: 4rem; margin-bottom: 2rem;">📊</div>
+                    <h2>Health Monitoring</h2>
+                    <p style="font-size: 1.2rem; color: #666; margin: 1rem 0;">Track your vital signs and health trends</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0;">
+                        <div style="background: white; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                            <h3 style="color: #666; margin-bottom: 1rem;">Blood Pressure</h3>
+                            <div style="font-size: 2rem; font-weight: bold; color: #2196F3;">120/80</div>
+                            <div style="color: #4CAF50; margin-top: 0.5rem;">Normal</div>
+                        </div>
+                        <div style="background: white; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                            <h3 style="color: #666; margin-bottom: 1rem;">Heart Rate</h3>
+                            <div style="font-size: 2rem; font-weight: bold; color: #2196F3;">72 bpm</div>
+                            <div style="color: #4CAF50; margin-top: 0.5rem;">Normal</div>
+                        </div>
+                        <div style="background: white; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                            <h3 style="color: #666; margin-bottom: 1rem;">Weight</h3>
+                            <div style="font-size: 2rem; font-weight: bold; color: #2196F3;">165 lbs</div>
+                            <div style="color: #4CAF50; margin-top: 0.5rem;">Healthy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Screen -->
+            <div id="emergency-content" class="content-screen">
+                <div class="emergency-header">
+                    <h2>🚨 Emergency Help</h2>
+                    <p>Get immediate assistance when you need it</p>
+                </div>
+
+                <div class="emergency-button-container">
+                    <button class="emergency-button" onclick="triggerEmergency()">
+                        <div class="emergency-icon">🚨</div>
+                        <div class="emergency-text">
+                            <h3>EMERGENCY</h3>
+                            <p>Press for immediate help</p>
+                        </div>
+                    </button>
+                </div>
+
+                <div style="background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                    <h3>Emergency Contacts</h3>
+                    <div style="margin-top: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #f0f0f0;">
+                            <div>
+                                <strong>Dr. Sarah Johnson</strong><br>
+                                <small>Primary Care Physician</small><br>
+                                <span style="color: #2196F3;">(555) 123-4567</span>
+                            </div>
+                            <button style="background: #4CAF50; color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 12px; cursor: pointer;" onclick="showToast('📞 Calling Dr. Johnson...')">
+                                <i class="fas fa-phone"></i> Call
+                            </button>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem;">
+                            <div>
+                                <strong>John Smith</strong><br>
+                                <small>Son</small><br>
+                                <span style="color: #2196F3;">(555) 987-6543</span>
+                            </div>
+                            <button style="background: #4CAF50; color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 12px; cursor: pointer;" onclick="showToast('📞 Calling John...')">
+                                <i class="fas fa-phone"></i> Call
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">Action completed successfully!</span>
+        </div>
+    </div>
+
+    <script>
+        // Complete JavaScript embedded for standalone file
+        let currentUser = null;
+        let currentScreen = 'home';
+
+        // AI Responses for demo
+        const aiResponses = {
+            'hello': "Hello Margaret! It's wonderful to see you today. I'm here to help and chat with you. How are you feeling?",
+            'how are you': "I'm doing well, thank you for asking! I'm always here and ready to help you with anything you need. How has your day been so far?",
+            'i feel lonely': "I'm sorry to hear you're feeling lonely, Margaret. Remember that you're never truly alone - I'm always here with you, and your family loves you very much. Would you like to talk about what's on your mind?",
+            'tell me a joke': "Here's a gentle joke for you: Why don't scientists trust atoms? Because they make up everything! 😊 I hope that brought a little smile to your face!",
+            'i need help': "Of course, Margaret! I'm here to help you with whatever you need. Can you tell me what kind of help you're looking for? Whether it's about your medications, health, or just someone to talk to, I'm here for you.",
+            'default': "I understand, Margaret. I'm here to listen and help in any way I can. Could you tell me a bit more about what you're thinking or feeling right now?"
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('login-screen').style.display = 'block';
+            }, 2000);
+        });
+
+        // Authentication functions
+        function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email && password) {
+                currentUser = { name: 'Margaret', email: email };
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'flex';
+                showToast('Welcome back, Margaret! 👋');
+                showScreen('home');
+            } else {
+                showToast('Please enter your credentials', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+            showToast('You have been logged out safely');
+        }
+
+        // Screen navigation
+        function showScreen(screenName) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.content-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            document.getElementById(screenName + '-content').classList.add('active');
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                if (item.onclick && item.onclick.toString().includes(screenName)) {
+                    item.classList.add('active');
+                }
+            });
+            
+            currentScreen = screenName;
+            
+            if (screenName === 'chat') {
+                setTimeout(() => {
+                    document.getElementById('chat-input-field').focus();
+                }, 100);
+            }
+        }
+
+        // Chat functionality
+        function sendMessage() {
+            const input = document.getElementById('chat-input-field');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessageToChat(message, 'user');
+                input.value = '';
+                
+                setTimeout(() => {
+                    const response = getAIResponse(message);
+                    addMessageToChat(response, 'ai');
+                }, 1000);
+            }
+        }
+
+        function sendQuickMessage(message) {
+            addMessageToChat(message, 'user');
+            
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                addMessageToChat(response, 'ai');
+            }, 1000);
+        }
+
+        function addMessageToChat(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${sender === 'ai' ? '🤖' : '👤'}</div>
+                <div class="message-content">
+                    <p>${message}</p>
+                    <span class="message-time">${time}</span>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('help') || lowerMessage.includes('emergency') || lowerMessage.includes('pain')) {
+                return "I'm concerned about you, Margaret. If this is an emergency, please press the emergency button or call 911 immediately. If you need medical advice, I recommend contacting Dr. Johnson. I'm here to support you. Can you tell me more about what's happening?";
+            }
+            
+            for (const [key, response] of Object.entries(aiResponses)) {
+                if (lowerMessage.includes(key)) {
+                    return response;
+                }
+            }
+            
+            return aiResponses.default;
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Emergency functions
+        function triggerEmergency() {
+            showToast('🚨 Emergency alert sent! Help is on the way!');
+            
+            setTimeout(() => {
+                showToast('📞 Emergency contacts have been notified');
+            }, 2000);
+            
+            setTimeout(() => {
+                showToast('📍 Your location has been shared with emergency services');
+            }, 4000);
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            if (type === 'error') {
+                toast.style.background = '#f44336';
+            } else if (type === 'warning') {
+                toast.style.background = '#ff9800';
+            } else {
+                toast.style.background = '#4CAF50';
+            }
+            
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Demo info panel
+        function closeDemoInfo() {
+            document.getElementById('demo-info').style.display = 'none';
+        }
+
+        // Auto-hide demo info after 10 seconds
+        setTimeout(() => {
+            const demoInfo = document.getElementById('demo-info');
+            if (demoInfo) {
+                demoInfo.style.opacity = '0.7';
+            }
+        }, 10000);
+
+        // Simulate real-time features
+        setTimeout(() => {
+            if (currentUser) {
+                showToast('💌 New message from John: "Hope you\'re having a great day, Mom!"');
+            }
+        }, 60000);
+
+        setTimeout(() => {
+            if (currentUser) {
+                showToast('📊 Reminder: Time for your afternoon medication');
+            }
+        }, 120000);
+    </script>
+</body>
+</html>

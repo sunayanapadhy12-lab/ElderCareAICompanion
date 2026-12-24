@@ -1,0 +1,22 @@
+.env
+.env.*
+!.env.example
+node_modules/
+venv/
+.venv/
+__pycache__/
+dist/
+build/
+.DS_Store
+
+# Local development files
+node_modules/
+.vscode/
+
+# Exclude nested duplicate project
+ElderCareAICompanion/
+
+# Environment secrets
+.env
+.env.*
+!.env.example

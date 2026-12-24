@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElderCare AI Companion - Web Demo</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">🏥</div>
+            <h2>ElderCare AI Companion</h2>
+            <div class="loading-spinner"></div>
+            <p>Loading your healthcare companion...</p>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen" style="display: none;">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="app-logo">🏥</div>
+                <h1>ElderCare AI Companion</h1>
+                <p>Your trusted healthcare companion</p>
+            </div>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" value="demo@eldercare.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" value="demo123">
+                </div>
+                
+                <button class="btn-primary" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+                
+                <div class="demo-notice">
+                    <i class="fas fa-info-circle"></i>
+                    This is a demo version. Use the pre-filled credentials to explore the app.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="screen" style="display: none;">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>🏥 ElderCare</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span>Welcome, Margaret</span>
+                    <button class="btn-icon" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="showScreen('home')">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('chat')">
+                <i class="fas fa-comments"></i>
+                <span>Chat</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('medications')">
+                <i class="fas fa-pills"></i>
+                <span>Medications</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('health')">
+                <i class="fas fa-heart"></i>
+                <span>Health</span>
+            </button>
+            <button class="nav-item emergency" onclick="showScreen('emergency')">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Emergency</span>
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <main class="content">
+            <!-- Home Screen -->
+            <div id="home-content" class="content-screen active">
+                <div class="welcome-section">
+                    <h2>Good Morning, Margaret! 🌅</h2>
+                    <p>How are you feeling today?</p>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="action-card" onclick="showScreen('chat')">
+                        <div class="action-icon">🤖</div>
+                        <h3>Talk to AI Companion</h3>
+                        <p>Chat with your caring AI friend</p>
+                    </div>
+
+                    <div class="action-card" onclick="showScreen('medications')">
+                        <div class="action-icon">💊</div>
+                        <h3>My Medications</h3>
+                        <p>2 medications due today</p>
+                    </div>
+
+                    <div class="action-card" onclick="showScreen('health')">
+                        <div class="action-icon">📊</div>
+                        <h3>Health Tracking</h3>
+                        <p>Log your vital signs</p>
+                    </div>
+
+                    <div class="action-card emergency-card" onclick="showEmergencyAlert()">
+                        <div class="action-icon">🚨</div>
+                        <h3>Emergency Help</h3>
+                        <p>Get help immediately</p>
+                    </div>
+                </div>
+
+                <div class="health-summary">
+                    <h3>Today's Health Summary</h3>
+                    <div class="health-stats">
+                        <div class="stat">
+                            <span class="stat-label">Blood Pressure</span>
+                            <span class="stat-value">120/80</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Heart Rate</span>
+                            <span class="stat-value">72 bpm</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Steps</span>
+                            <span class="stat-value">3,247</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Screen -->
+            <div id="chat-content" class="content-screen">
+                <div class="chat-header">
+                    <h2>🤖 AI Companion</h2>
+                    <p>Your caring digital friend</p>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message ai-message">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            <p>Hello Margaret! I'm here to chat and help you with anything you need. How are you feeling today?</p>
+                            <span class="message-time">Just now</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input">
+                    <input type="text" id="chat-input-field" placeholder="Type your message..." onkeypress="handleChatKeyPress(event)">
+                    <button class="btn-send" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+
+                <div class="quick-responses">
+                    <button class="quick-response" onclick="sendQuickMessage('How are you?')">How are you?</button>
+                    <button class="quick-response" onclick="sendQuickMessage('I feel lonely')">I feel lonely</button>
+                    <button class="quick-response" onclick="sendQuickMessage('Tell me a joke')">Tell me a joke</button>
+                    <button class="quick-response" onclick="sendQuickMessage('I need help')">I need help</button>
+                </div>
+            </div>
+
+            <!-- Medications Screen -->
+            <div id="medications-content" class="content-screen">
+                <div class="screen-header">
+                    <h2>💊 My Medications</h2>
+                    <button class="btn-secondary" onclick="showAddMedication()">
+                        <i class="fas fa-plus"></i>
+                        Add Medication
+                    </button>
+                </div>
+
+                <div class="medications-today">
+                    <h3>Due Today</h3>
+                    <div class="medication-list">
+                        <div class="medication-item">
+                            <div class="med-info">
+                                <h4>Lisinopril 10mg</h4>
+                                <p>For blood pressure</p>
+                                <span class="med-time">8:00 AM</span>
+                            </div>
+                            <button class="btn-take" onclick="takeMedication('lisinopril')">
+                                <i class="fas fa-check"></i>
+                                Take
+                            </button>
+                        </div>
+
+                        <div class="medication-item">
+                            <div class="med-info">
+                                <h4>Metformin 500mg</h4>
+                                <p>For diabetes</p>
+                                <span class="med-time">12:00 PM</span>
+                            </div>
+                            <button class="btn-take" onclick="takeMedication('metformin')">
+                                <i class="fas fa-check"></i>
+                                Take
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="medications-all">
+                    <h3>All Medications</h3>
+                    <div class="medication-list">
+                        <div class="medication-item taken">
+                            <div class="med-info">
+                                <h4>Vitamin D 1000 IU</h4>
+                                <p>Daily supplement</p>
+                                <span class="med-time">Taken at 7:30 AM</span>
+                            </div>
+                            <div class="med-status">
+                                <i class="fas fa-check-circle"></i>
+                                Taken
+                            </div>
+                        </div>
+
+                        <div class="medication-item">
+                            <div class="med-info">
+                                <h4>Aspirin 81mg</h4>
+                                <p>Blood thinner</p>
+                                <span class="med-time">6:00 PM</span>
+                            </div>
+                            <button class="btn-edit" onclick="editMedication('aspirin')">
+                                <i class="fas fa-edit"></i>
+                                Edit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Screen -->
+            <div id="health-content" class="content-screen">
+                <div class="screen-header">
+                    <h2>📊 Health Monitoring</h2>
+                    <button class="btn-secondary" onclick="showAddHealth()">
+                        <i class="fas fa-plus"></i>
+                        Add Reading
+                    </button>
+                </div>
+
+                <div class="health-cards">
+                    <div class="health-card">
+                        <div class="health-card-header">
+                            <h3>Blood Pressure</h3>
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <div class="health-value">120/80</div>
+                        <div class="health-status normal">Normal</div>
+                        <div class="health-trend">
+                            <i class="fas fa-arrow-down"></i>
+                            Improved from yesterday
+                        </div>
+                    </div>
+
+                    <div class="health-card">
+                        <div class="health-card-header">
+                            <h3>Heart Rate</h3>
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="health-value">72 bpm</div>
+                        <div class="health-status normal">Normal</div>
+                        <div class="health-trend">
+                            <i class="fas fa-minus"></i>
+                            Stable
+                        </div>
+                    </div>
+
+                    <div class="health-card">
+                        <div class="health-card-header">
+                            <h3>Weight</h3>
+                            <i class="fas fa-weight"></i>
+                        </div>
+                        <div class="health-value">165 lbs</div>
+                        <div class="health-status normal">Healthy</div>
+                        <div class="health-trend">
+                            <i class="fas fa-arrow-down"></i>
+                            Lost 2 lbs this month
+                        </div>
+                    </div>
+
+                    <div class="health-card">
+                        <div class="health-card-header">
+                            <h3>Blood Sugar</h3>
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="health-value">95 mg/dL</div>
+                        <div class="health-status normal">Normal</div>
+                        <div class="health-trend">
+                            <i class="fas fa-arrow-up"></i>
+                            Slightly elevated
+                        </div>
+                    </div>
+                </div>
+
+                <div class="health-chart">
+                    <h3>Blood Pressure Trend (Last 7 Days)</h3>
+                    <div class="chart-placeholder">
+                        <canvas id="health-chart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="symptoms-section">
+                    <h3>Recent Symptoms</h3>
+                    <div class="symptom-list">
+                        <div class="symptom-item">
+                            <span class="symptom-name">Mild headache</span>
+                            <span class="symptom-severity low">Low</span>
+                            <span class="symptom-date">Yesterday</span>
+                        </div>
+                        <div class="symptom-item">
+                            <span class="symptom-name">Fatigue</span>
+                            <span class="symptom-severity medium">Medium</span>
+                            <span class="symptom-date">2 days ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Screen -->
+            <div id="emergency-content" class="content-screen">
+                <div class="emergency-header">
+                    <h2>🚨 Emergency Help</h2>
+                    <p>Get immediate assistance when you need it</p>
+                </div>
+
+                <div class="emergency-button-container">
+                    <button class="emergency-button" onclick="triggerEmergency()">
+                        <div class="emergency-icon">🚨</div>
+                        <div class="emergency-text">
+                            <h3>EMERGENCY</h3>
+                            <p>Press for immediate help</p>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="emergency-contacts">
+                    <h3>Emergency Contacts</h3>
+                    <div class="contact-list">
+                        <div class="contact-item">
+                            <div class="contact-info">
+                                <h4>Dr. Sarah Johnson</h4>
+                                <p>Primary Care Physician</p>
+                                <span class="contact-phone">(555) 123-4567</span>
+                            </div>
+                            <button class="btn-call" onclick="callContact('doctor')">
+                                <i class="fas fa-phone"></i>
+                                Call
+                            </button>
+                        </div>
+
+                        <div class="contact-item">
+                            <div class="contact-info">
+                                <h4>John Smith</h4>
+                                <p>Son</p>
+                                <span class="contact-phone">(555) 987-6543</span>
+                            </div>
+                            <button class="btn-call" onclick="callContact('son')">
+                                <i class="fas fa-phone"></i>
+                                Call
+                            </button>
+                        </div>
+
+                        <div class="contact-item">
+                            <div class="contact-info">
+                                <h4>Emergency Services</h4>
+                                <p>911</p>
+                                <span class="contact-phone">911</span>
+                            </div>
+                            <button class="btn-call emergency" onclick="callContact('911')">
+                                <i class="fas fa-phone"></i>
+                                Call 911
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="emergency-info">
+                    <h3>Medical Information</h3>
+                    <div class="medical-info">
+                        <p><strong>Allergies:</strong> Penicillin, Shellfish</p>
+                        <p><strong>Conditions:</strong> Hypertension, Type 2 Diabetes</p>
+                        <p><strong>Blood Type:</strong> O+</p>
+                        <p><strong>Emergency Contact:</strong> John Smith (Son)</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal()"></div>
+    
+    <!-- Emergency Alert Modal -->
+    <div id="emergency-modal" class="modal">
+        <div class="modal-content emergency-modal">
+            <h2>🚨 Emergency Alert Sent!</h2>
+            <p>Your emergency contacts have been notified and help is on the way.</p>
+            <div class="emergency-actions">
+                <button class="btn-primary" onclick="closeModal()">I'm Safe Now</button>
+                <button class="btn-secondary" onclick="callEmergencyServices()">Call 911</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Medication Modal -->
+    <div id="add-medication-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Medication</h2>
+                <button class="btn-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Medication Name</label>
+                    <input type="text" placeholder="Enter medication name">
+                </div>
+                <div class="form-group">
+                    <label>Dosage</label>
+                    <input type="text" placeholder="e.g., 10mg">
+                </div>
+                <div class="form-group">
+                    <label>Frequency</label>
+                    <select>
+                        <option>Once daily</option>
+                        <option>Twice daily</option>
+                        <option>Three times daily</option>
+                        <option>As needed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Time</label>
+                    <input type="time" value="08:00">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn-primary" onclick="addMedication()">Add Medication</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">Action completed successfully!</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

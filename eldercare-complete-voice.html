@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElderCare AI - Complete Voice Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --shadow-light: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: #2d3748;
+            font-size: 18px;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-light);
+        }
+
+        /* Voice Control Panel */
+        .voice-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 2rem;
+            min-width: 300px;
+            color: white;
+        }
+
+        .voice-panel h3 {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .voice-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .voice-btn {
+            padding: 1rem;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .voice-btn.listen {
+            background: var(--success-gradient);
+        }
+
+        .voice-btn.speak {
+            background: var(--secondary-gradient);
+        }
+
+        .voice-btn.emergency {
+            background: var(--danger-gradient);
+            grid-column: 1 / -1;
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .voice-btn.active {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .language-selector {
+            margin-bottom: 1rem;
+        }
+
+        .language-selector select {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .status-display {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* Main App */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 2rem;
+            padding-right: 350px;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            color: white;
+        }
+
+        .app-header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .app-header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            padding: 2rem;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            padding: 2rem;
+            margin-bottom: 2rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .chat-messages {
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 1rem;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .message-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .ai-message .message-avatar {
+            background: var(--success-gradient);
+        }
+
+        .user-message .message-avatar {
+            background: var(--secondary-gradient);
+        }
+
+        .message-content {
+            flex: 1;
+            background: rgba(255,255,255,0.9);
+            padding: 1rem;
+            border-radius: 15px;
+            color: #2d3748;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .send-btn {
+            padding: 1rem 1.5rem;
+            background: var(--success-gradient);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Health Dashboard */
+        .health-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .health-metric {
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+            border-radius: 15px;
+        }
+
+        .health-metric h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .health-metric .value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .health-metric .status {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Emergency Panel */
+        .emergency-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.9);
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .emergency-panel h2 {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            animation: pulse 1s infinite;
+        }
+
+        .emergency-panel p {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .emergency-actions {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .emergency-btn {
+            padding: 1.5rem 3rem;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .cancel-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .confirm-btn {
+            background: white;
+            color: red;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .voice-panel {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 2rem;
+            }
+
+            .app-container {
+                padding-right: 2rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Voice Control Panel -->
+    <div class="voice-panel glass">
+        <h3><i class="fas fa-microphone"></i> Voice Assistant</h3>
+        
+        <div class="language-selector">
+            <select id="language-select">
+                <option value="en-US">🇺🇸 English (US)</option>
+                <option value="es-ES">🇪🇸 Español</option>
+                <option value="fr-FR">🇫🇷 Français</option>
+                <option value="de-DE">🇩🇪 Deutsch</option>
+                <option value="it-IT">🇮🇹 Italiano</option>
+                <option value="pt-BR">🇧🇷 Português</option>
+                <option value="hi-IN">🇮🇳 हिन्दी</option>
+                <option value="zh-CN">🇨🇳 中文</option>
+                <option value="ja-JP">🇯🇵 日本語</option>
+                <option value="ko-KR">🇰🇷 한국어</option>
+            </select>
+        </div>
+
+        <div class="voice-controls">
+            <button class="voice-btn listen" onclick="toggleListening()">
+                <i class="fas fa-microphone"></i>
+                <span>Listen</span>
+            </button>
+            <button class="voice-btn speak" onclick="testSpeech()">
+                <i class="fas fa-volume-up"></i>
+                <span>Speak</span>
+            </button>
+            <button class="voice-btn emergency" onclick="triggerEmergency()">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Emergency</span>
+            </button>
+        </div>
+
+        <div class="status-display" id="voice-status">
+            Voice Assistant Ready
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- App Header -->
+        <div class="app-header glass">
+            <h1>🏥 ElderCare AI</h1>
+            <p>Your Complete Voice-Enabled Healthcare Companion</p>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="features-grid">
+            <div class="feature-card glass" onclick="startVoiceChat()">
+                <div class="feature-icon">🤖</div>
+                <h3>AI Voice Chat</h3>
+                <p>Talk to your AI companion in your preferred language. Ask questions, get health advice, or just have a conversation.</p>
+            </div>
+
+            <div class="feature-card glass" onclick="checkHealth()">
+                <div class="feature-icon">📊</div>
+                <h3>Health Monitoring</h3>
+                <p>Voice-activated health tracking. Say "check my health" to get your daily health summary.</p>
+            </div>
+
+            <div class="feature-card glass" onclick="medicationReminder()">
+                <div class="feature-icon">💊</div>
+                <h3>Medication Reminders</h3>
+                <p>Never miss your medications. Voice reminders and easy tracking with simple voice commands.</p>
+            </div>
+
+            <div class="feature-card glass" onclick="fallDetection()">
+                <div class="feature-icon">📹</div>
+                <h3>Fall Detection</h3>
+                <p>Advanced camera-based fall detection with immediate voice alerts and emergency response.</p>
+            </div>
+        </div>
+
+        <!-- Chat Interface -->
+        <div class="chat-container glass">
+            <h3 style="color: white; margin-bottom: 1rem;">💬 Voice Chat</h3>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message ai-message">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <p>Hello! I'm your ElderCare AI assistant. I can understand and speak in multiple languages. Try saying "Hello" or click the microphone button to start talking!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="Type your message or use voice..." onkeypress="handleEnter(event)">
+                <button class="send-btn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Health Dashboard -->
+        <div class="health-dashboard">
+            <div class="health-metric glass" style="background: var(--success-gradient);">
+                <h4>Blood Pressure</h4>
+                <div class="value">120/80</div>
+                <div class="status">Excellent</div>
+            </div>
+            <div class="health-metric glass" style="background: var(--success-gradient);">
+                <h4>Heart Rate</h4>
+                <div class="value">72 bpm</div>
+                <div class="status">Normal</div>
+            </div>
+            <div class="health-metric glass" style="background: var(--secondary-gradient);">
+                <h4>Medications</h4>
+                <div class="value">3/3</div>
+                <div class="status">On Track</div>
+            </div>
+            <div class="health-metric glass" style="background: var(--success-gradient);">
+                <h4>Sleep Quality</h4>
+                <div class="value">8.2/10</div>
+                <div class="status">Great</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Panel -->
+    <div class="emergency-panel" id="emergency-panel">
+        <h2>🚨 EMERGENCY ALERT</h2>
+        <p>Emergency services are being contacted</p>
+        <p>Stay calm, help is on the way</p>
+        <div class="emergency-actions">
+            <button class="emergency-btn cancel-btn" onclick="cancelEmergency()">Cancel</button>
+            <button class="emergency-btn confirm-btn" onclick="confirmEmergency()">Confirm Emergency</button>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let speechRecognition = null;
+        let speechSynthesis = window.speechSynthesis;
+        let currentLanguage = 'en-US';
+        let isListening = false;
+        let isSpeaking = false;
+
+        // Language configurations
+        const languages = {
+            'en-US': { name: 'English (US)', voice: 'en-US' },
+            'es-ES': { name: 'Español', voice: 'es-ES' },
+            'fr-FR': { name: 'Français', voice: 'fr-FR' },
+            'de-DE': { name: 'Deutsch', voice: 'de-DE' },
+            'it-IT': { name: 'Italiano', voice: 'it-IT' },
+            'pt-BR': { name: 'Português', voice: 'pt-BR' },
+            'hi-IN': { name: 'हिन्दी', voice: 'hi-IN' },
+            'zh-CN': { name: '中文', voice: 'zh-CN' },
+            'ja-JP': { name: '日本語', voice: 'ja-JP' },
+            'ko-KR': { name: '한국어', voice: 'ko-KR' }
+        };
+
+        // AI Responses in multiple languages
+        const aiResponses = {
+            'en-US': {
+                greeting: "Hello! I'm your ElderCare AI assistant. How can I help you today?",
+                health: "Your health metrics look good today. Blood pressure is normal at 120/80, heart rate is steady at 72 bpm.",
+                medication: "It's time for your medication. You have Lisinopril for blood pressure and Metformin for diabetes.",
+                emergency: "I've detected an emergency situation. Contacting emergency services and your family immediately.",
+                fallback: "I understand. I'm here to help you with your health and provide companionship."
+            },
+            'es-ES': {
+                greeting: "¡Hola! Soy tu asistente de IA ElderCare. ¿Cómo puedo ayudarte hoy?",
+                health: "Tus métricas de salud se ven bien hoy. La presión arterial es normal en 120/80.",
+                medication: "Es hora de tu medicación. Tienes Lisinopril para la presión arterial.",
+                emergency: "He detectado una situación de emergencia. Contactando servicios de emergencia.",
+                fallback: "Entiendo. Estoy aquí para ayudarte con tu salud y brindarte compañía."
+            },
+            'fr-FR': {
+                greeting: "Bonjour! Je suis votre assistant IA ElderCare. Comment puis-je vous aider aujourd'hui?",
+                health: "Vos métriques de santé semblent bonnes aujourd'hui. La tension artérielle est normale.",
+                medication: "Il est temps de prendre vos médicaments. Vous avez du Lisinopril pour la tension.",
+                emergency: "J'ai détecté une situation d'urgence. Je contacte les services d'urgence.",
+                fallback: "Je comprends. Je suis là pour vous aider avec votre santé."
+            }
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Initializing ElderCare AI Voice Assistant...');
+            initializeVoiceRecognition();
+            initializeLanguageSelector();
+            updateStatus('ElderCare AI Ready - Voice Assistant Active');
+            
+            // Welcome message
+            setTimeout(() => {
+                speak(getCurrentResponse('greeting'));
+            }, 1000);
+        });
+
+        // Voice Recognition Setup
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                speechRecognition = new SpeechRecognition();
+                
+                speechRecognition.continuous = false;
+                speechRecognition.interimResults = false;
+                speechRecognition.lang = currentLanguage;
+                
+                speechRecognition.onstart = function() {
+                    isListening = true;
+                    updateStatus('Listening... speak now');
+                    document.querySelector('.voice-btn.listen').classList.add('active');
+                };
+                
+                speechRecognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    processVoiceInput(transcript);
+                };
+                
+                speechRecognition.onerror = function(event) {
+                    console.error('Voice recognition error:', event.error);
+                    updateStatus('Voice error: ' + event.error);
+                    stopListening();
+                };
+                
+                speechRecognition.onend = function() {
+                    stopListening();
+                };
+                
+                console.log('✅ Voice recognition initialized');
+            } else {
+                console.error('❌ Voice recognition not supported');
+                updateStatus('Voice recognition not supported');
+            }
+        }
+
+        // Language Selector
+        function initializeLanguageSelector() {
+            const selector = document.getElementById('language-select');
+            selector.addEventListener('change', function(e) {
+                currentLanguage = e.target.value;
+                if (speechRecognition) {
+                    speechRecognition.lang = currentLanguage;
+                }
+                updateStatus(`Language changed to ${languages[currentLanguage].name}`);
+                speak(`Language changed to ${languages[currentLanguage].name}`);
+            });
+        }
+
+        // Voice Control Functions
+        function toggleListening() {
+            if (isListening) {
+                stopListening();
+            } else {
+                startListening();
+            }
+        }
+
+        function startListening() {
+            if (speechRecognition && !isListening) {
+                speechRecognition.start();
+            }
+        }
+
+        function stopListening() {
+            if (speechRecognition && isListening) {
+                speechRecognition.stop();
+            }
+            isListening = false;
+            updateStatus('Ready to listen');
+            document.querySelector('.voice-btn.listen').classList.remove('active');
+        }
+
+        function testSpeech() {
+            const message = getCurrentResponse('greeting');
+            speak(message);
+        }
+
+        function speak(text) {
+            if (speechSynthesis) {
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = currentLanguage;
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                utterance.onstart = function() {
+                    isSpeaking = true;
+                    document.querySelector('.voice-btn.speak').classList.add('active');
+                    updateStatus('Speaking...');
+                };
+                
+                utterance.onend = function() {
+                    isSpeaking = false;
+                    document.querySelector('.voice-btn.speak').classList.remove('active');
+                    updateStatus('Ready to listen');
+                };
+                
+                // Try to find appropriate voice
+                const voices = speechSynthesis.getVoices();
+                const voice = voices.find(v => v.lang.startsWith(currentLanguage.split('-')[0]));
+                if (voice) {
+                    utterance.voice = voice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function updateStatus(message) {
+            document.getElementById('voice-status').textContent = message;
+        }
+
+        function getCurrentResponse(key) {
+            const langCode = currentLanguage.split('-')[0];
+            const responses = aiResponses[currentLanguage] || aiResponses['en-US'];
+            return responses[key] || responses.fallback;
+        }
+
+        // Voice Input Processing
+        function processVoiceInput(transcript) {
+            console.log('Voice input:', transcript);
+            updateStatus(`Processing: "${transcript}"`);
+            
+            // Add user message to chat
+            addMessage(transcript, 'user');
+            
+            const lowerTranscript = transcript.toLowerCase();
+            let response = '';
+            
+            // Emergency detection
+            if (lowerTranscript.includes('emergency') || lowerTranscript.includes('help') || lowerTranscript.includes('911')) {
+                response = getCurrentResponse('emergency');
+                triggerEmergency();
+            }
+            // Health check
+            else if (lowerTranscript.includes('health') || lowerTranscript.includes('how am i')) {
+                response = getCurrentResponse('health');
+            }
+            // Medication
+            else if (lowerTranscript.includes('medication') || lowerTranscript.includes('pills') || lowerTranscript.includes('medicine')) {
+                response = getCurrentResponse('medication');
+            }
+            // Greeting
+            else if (lowerTranscript.includes('hello') || lowerTranscript.includes('hi') || lowerTranscript.includes('good morning')) {
+                response = getCurrentResponse('greeting');
+            }
+            // Default response
+            else {
+                response = getCurrentResponse('fallback');
+            }
+            
+            // Add AI response to chat and speak it
+            setTimeout(() => {
+                addMessage(response, 'ai');
+                speak(response);
+            }, 500);
+        }
+
+        // Chat Functions
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const avatar = sender === 'ai' ? '🤖' : '👤';
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <p>${text}</p>
+                    <small style="opacity: 0.7;">${time}</small>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                processVoiceInput(message);
+                input.value = '';
+            }
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Feature Functions
+        function startVoiceChat() {
+            speak("Voice chat activated. You can now talk to me by clicking the microphone button or typing your message.");
+            updateStatus('Voice chat ready');
+        }
+
+        function checkHealth() {
+            const healthMessage = getCurrentResponse('health');
+            addMessage("Check my health", 'user');
+            setTimeout(() => {
+                addMessage(healthMessage, 'ai');
+                speak(healthMessage);
+            }, 500);
+        }
+
+        function medicationReminder() {
+            const medMessage = getCurrentResponse('medication');
+            addMessage("Medication reminder", 'user');
+            setTimeout(() => {
+                addMessage(medMessage, 'ai');
+                speak(medMessage);
+            }, 500);
+        }
+
+        function fallDetection() {
+            speak("Fall detection is active. I'm monitoring your safety using advanced AI technology.");
+            updateStatus('Fall detection active');
+        }
+
+        // Emergency Functions
+        function triggerEmergency() {
+            document.getElementById('emergency-panel').style.display = 'flex';
+            speak("Emergency detected! I'm contacting emergency services. Stay calm, help is on the way.");
+        }
+
+        function cancelEmergency() {
+            document.getElementById('emergency-panel').style.display = 'none';
+            speak("Emergency cancelled. I'm here if you need anything else.");
+            updateStatus('Emergency cancelled');
+        }
+
+        function confirmEmergency() {
+            speak("Emergency confirmed. Contacting 911 and your emergency contacts immediately.");
+            // In a real app, this would contact actual emergency services
+            setTimeout(() => {
+                document.getElementById('emergency-panel').style.display = 'none';
+                updateStatus('Emergency services contacted');
+            }, 3000);
+        }
+
+        // Load voices when available
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = function() {
+                console.log('✅ Speech synthesis voices loaded');
+            };
+        }
+
+        console.log('🎉 ElderCare AI Voice Assistant loaded successfully!');
+    </script>
+</body>
+</html>

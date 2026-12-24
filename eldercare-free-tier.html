@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElderCare AI - FREE AWS Healthcare Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --danger: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            --free: linear-gradient(135deg, #00c851 0%, #007e33 100%);
+            --aws: linear-gradient(135deg, #ff9900 0%, #ff6600 100%);
+            --glass: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            min-height: 100vh;
+            color: #2d3748;
+            font-size: 16px;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+        }
+
+        /* FREE Tier Banner */
+        .free-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            background: var(--free);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            animation: pulse 3s infinite;
+        }
+
+        .free-banner i {
+            margin-right: 0.5rem;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .free-badge {
+            background: var(--free);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        .status-panel {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-card {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--glass);
+            border-radius: 12px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        /* Voice Control Panel */
+        .voice-panel {
+            position: fixed;
+            top: 160px;
+            right: 2rem;
+            z-index: 999;
+            width: 320px;
+            padding: 2rem;
+            color: white;
+        }
+
+        .voice-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .voice-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .free-tier-info {
+            background: var(--free);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .free-tier-info h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .free-tier-info p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .usage-meter {
+            background: rgba(255,255,255,0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .usage-fill {
+            background: white;
+            height: 100%;
+            width: 2%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .language-selector {
+            margin-bottom: 1.5rem;
+        }
+
+        .language-selector select {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 500;
+            background: white;
+            color: #2d3748;
+        }
+
+        .voice-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .voice-btn {
+            padding: 1.2rem;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .voice-btn i {
+            font-size: 1.5rem;
+        }
+
+        .voice-btn.listen {
+            background: var(--success);
+        }
+
+        .voice-btn.speak {
+            background: var(--secondary);
+        }
+
+        .voice-btn.emergency {
+            background: var(--danger);
+            grid-column: 1 / -1;
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+
+        .voice-btn.active {
+            animation: pulse-btn 1s infinite;
+        }
+
+        @keyframes pulse-btn {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .voice-status {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .free-features {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .free-features h5 {
+            margin-bottom: 0.5rem;
+            color: #4CAF50;
+        }
+
+        .free-features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .free-features li {
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .free-features li i {
+            color: #4CAF50;
+            font-size: 0.7rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 160px;
+            padding: 2rem;
+            padding-right: 360px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .free-hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--free);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .hero-section p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quick-btn.primary {
+            background: var(--success);
+        }
+
+        .quick-btn.secondary {
+            background: var(--secondary);
+        }
+
+        .quick-btn.free {
+            background: var(--free);
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            padding: 2.5rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--success);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:nth-child(2)::before {
+            background: var(--secondary);
+        }
+
+        .feature-card:nth-child(3)::before {
+            background: var(--warning);
+        }
+
+        .feature-card:nth-child(4)::before {
+            background: var(--free);
+        }
+
+        .feature-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .feature-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .free-badge-small {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--free);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* Chat Interface */
+        .chat-section {
+            margin-bottom: 3rem;
+        }
+
+        .chat-container {
+            padding: 2rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-messages {
+            margin-bottom: 2rem;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 1.5rem;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .message-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .ai-message .message-avatar {
+            background: var(--success);
+        }
+
+        .user-message .message-avatar {
+            background: var(--secondary);
+        }
+
+        .message-content {
+            flex: 1;
+            background: rgba(255,255,255,0.95);
+            padding: 1.2rem;
+            border-radius: 16px;
+            color: #2d3748;
+            position: relative;
+        }
+
+        .message-content::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: -8px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-right: 8px solid rgba(255,255,255,0.95);
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            margin-top: 0.5rem;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.95);
+            color: #2d3748;
+        }
+
+        .chat-send-btn {
+            padding: 1.2rem 1.5rem;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Health Dashboard */
+        .health-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .health-metric {
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .health-metric::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--success);
+            opacity: 0.8;
+        }
+
+        .health-metric:nth-child(2)::before {
+            background: var(--secondary);
+        }
+
+        .health-metric:nth-child(3)::before {
+            background: var(--warning);
+        }
+
+        .health-metric:nth-child(4)::before {
+            background: var(--free);
+        }
+
+        .health-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .health-metric h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .health-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .health-status {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .health-trend {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        /* Free Tier Usage Panel */
+        .usage-panel {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            z-index: 999;
+            width: 280px;
+            padding: 1.5rem;
+            color: white;
+            background: var(--free);
+        }
+
+        .usage-panel h4 {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .usage-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .usage-bar {
+            width: 60px;
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .usage-fill-small {
+            height: 100%;
+            background: white;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Emergency Modal */
+        .emergency-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.95);
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .emergency-content h2 {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            animation: pulse 1s infinite;
+        }
+
+        .emergency-content p {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .emergency-actions {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .emergency-btn {
+            padding: 1.5rem 3rem;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-emergency {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .confirm-emergency {
+            background: white;
+            color: red;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .voice-panel {
+                position: relative;
+                top: 0;
+                right: 0;
+                width: 100%;
+                margin-bottom: 2rem;
+            }
+
+            .main-content {
+                padding-right: 2rem;
+            }
+
+            .usage-panel {
+                position: relative;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                margin-top: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .health-dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- FREE Tier Banner -->
+    <div class="free-banner">
+        <i class="fas fa-gift"></i>
+        🆓 ElderCare AI running FREE on AWS - 12 months at $0.00 cost with Free Tier benefits!
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>ElderCare AI</span>
+                <div class="free-badge">FREE TIER</div>
+            </div>
+            <div class="status-panel">
+                <div class="status-card">
+                    <i class="fab fa-aws" style="color: #ff9900;"></i>
+                    <span>AWS Free</span>
+                </div>
+                <div class="status-card">
+                    <div class="status-dot"></div>
+                    <span>$0.00 Cost</span>
+                </div>
+                <div class="status-card">
+                    <i class="fas fa-calendar" style="color: #4CAF50;"></i>
+                    <span>12 Months</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Voice Control Panel -->
+    <div class="voice-panel glass">
+        <div class="voice-header">
+            <i class="fas fa-microphone-alt"></i>
+            <h3>FREE Voice Assistant</h3>
+        </div>
+
+        <div class="free-tier-info">
+            <h4><i class="fas fa-gift"></i> AWS Free Tier Active</h4>
+            <p>Running at $0.00 cost for 12 months with full voice recognition and AI features</p>
+            <div class="usage-meter">
+                <div class="usage-fill"></div>
+            </div>
+            <p style="font-size: 0.7rem; margin-top: 0.3rem;">2% of 5GB used</p>
+        </div>
+
+        <div class="language-selector">
+            <select id="language-select">
+                <option value="en-US">🇺🇸 English (US) - FREE</option>
+                <option value="es-ES">🇪🇸 Español - FREE</option>
+                <option value="fr-FR">🇫🇷 Français - FREE</option>
+                <option value="de-DE">🇩🇪 Deutsch - FREE</option>
+                <option value="it-IT">🇮🇹 Italiano - FREE</option>
+                <option value="pt-BR">🇧🇷 Português - FREE</option>
+                <option value="hi-IN">🇮🇳 हिन्दी - FREE</option>
+                <option value="zh-CN">🇨🇳 中文 - FREE</option>
+                <option value="ja-JP">🇯🇵 日本語 - FREE</option>
+                <option value="ko-KR">🇰🇷 한국어 - FREE</option>
+            </select>
+        </div>
+
+        <div class="voice-controls">
+            <button class="voice-btn listen" onclick="toggleListening()">
+                <i class="fas fa-microphone"></i>
+                <span>Listen FREE</span>
+            </button>
+            <button class="voice-btn speak" onclick="testSpeech()">
+                <i class="fas fa-volume-up"></i>
+                <span>Speak FREE</span>
+            </button>
+            <button class="voice-btn emergency" onclick="triggerEmergency()">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>FREE Emergency</span>
+            </button>
+        </div>
+
+        <div class="voice-status" id="voice-status">
+            FREE Voice Assistant Ready
+        </div>
+
+        <div class="free-features">
+            <h5><i class="fas fa-gift"></i> FREE Features</h5>
+            <ul>
+                <li><i class="fas fa-check"></i> Voice Recognition</li>
+                <li><i class="fas fa-check"></i> 10 Languages</li>
+                <li><i class="fas fa-check"></i> Health Monitoring</li>
+                <li><i class="fas fa-check"></i> Emergency Response</li>
+                <li><i class="fas fa-check"></i> Global Access</li>
+                <li><i class="fas fa-check"></i> 12 Months FREE</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section glass">
+            <div class="free-hero-badge">
+                <i class="fas fa-gift"></i>
+                100% FREE for 12 Months on AWS
+            </div>
+            <h1>FREE Healthcare Companion</h1>
+            <p>Complete AI healthcare assistant running FREE on AWS Free Tier with voice recognition, health monitoring, and emergency response - all at $0.00 cost for 12 months!</p>
+            <div class="quick-actions">
+                <button class="quick-btn primary" onclick="startVoiceChat()">
+                    <i class="fas fa-comments"></i> Start FREE Chat
+                </button>
+                <button class="quick-btn secondary" onclick="checkHealth()">
+                    <i class="fas fa-heartbeat"></i> FREE Health Check
+                </button>
+                <button class="quick-btn free" onclick="showFreeTierBenefits()">
+                    <i class="fas fa-gift"></i> FREE Benefits
+                </button>
+            </div>
+        </section>
+
+        <!-- Features Grid -->
+        <section class="features-grid">
+            <div class="feature-card glass" onclick="activateVoiceChat()">
+                <div class="feature-content">
+                    <div class="free-badge-small">
+                        <i class="fas fa-gift"></i> FREE
+                    </div>
+                    <i class="feature-icon fas fa-robot"></i>
+                    <h3>FREE AI Conversations</h3>
+                    <p>Natural conversations in 10 languages with advanced AI processing - completely FREE for 12 months on AWS Free Tier.</p>
+                </div>
+            </div>
+
+            <div class="feature-card glass" onclick="activateHealthMonitoring()">
+                <div class="feature-content">
+                    <div class="free-badge-small">
+                        <i class="fas fa-gift"></i> FREE
+                    </div>
+                    <i class="feature-icon fas fa-chart-line"></i>
+                    <h3>FREE Health Monitoring</h3>
+                    <p>Complete health tracking with voice reports and cloud storage - all FREE with AWS Free Tier benefits.</p>
+                </div>
+            </div>
+
+            <div class="feature-card glass" onclick="activateFallDetection()">
+                <div class="feature-content">
+                    <div class="free-badge-small">
+                        <i class="fas fa-gift"></i> FREE
+                    </div>
+                    <i class="feature-icon fas fa-video"></i>
+                    <h3>FREE Fall Detection</h3>
+                    <p>Advanced AI-powered fall detection with instant alerts - completely FREE using AWS Free Tier resources.</p>
+                </div>
+            </div>
+
+            <div class="feature-card glass" onclick="activateEmergencySystem()">
+                <div class="feature-content">
+                    <div class="free-badge-small">
+                        <i class="fas fa-gift"></i> FREE
+                    </div>
+                    <i class="feature-icon fas fa-ambulance"></i>
+                    <h3>FREE Emergency Response</h3>
+                    <p>Global emergency system with FREE SMS notifications (1,000/month) and instant response via AWS Free Tier.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chat Interface -->
+        <section class="chat-section glass">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div class="chat-title">
+                        <i class="fas fa-comments"></i>
+                        <h3>FREE Chat Interface</h3>
+                    </div>
+                    <div class="free-badge-small">
+                        <i class="fas fa-gift"></i> $0.00 Cost
+                    </div>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message ai-message fade-in">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            <p>🆓 Hello! I'm your FREE ElderCare AI assistant running on AWS Free Tier! I can understand and speak in 10 languages, monitor your health, and provide emergency response - all at $0.00 cost for 12 months. Try saying "Hello" or click the microphone!</p>
+                            <div class="message-time">Just now • AWS Free Tier</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chat-input" placeholder="Type your message or use FREE voice..." onkeypress="handleChatEnter(event)">
+                    <button class="chat-send-btn" onclick="sendChatMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Health Dashboard -->
+        <section class="health-dashboard">
+            <div class="health-metric glass">
+                <div class="health-content">
+                    <h4>Blood Pressure</h4>
+                    <div class="health-value">120/80</div>
+                    <div class="health-status">Excellent</div>
+                    <div class="health-trend">↗ FREE Monitoring</div>
+                </div>
+            </div>
+            <div class="health-metric glass">
+                <div class="health-content">
+                    <h4>Heart Rate</h4>
+                    <div class="health-value">72 bpm</div>
+                    <div class="health-status">Normal</div>
+                    <div class="health-trend">→ FREE Tracking</div>
+                </div>
+            </div>
+            <div class="health-metric glass">
+                <div class="health-content">
+                    <h4>Medications</h4>
+                    <div class="health-value">3/3</div>
+                    <div class="health-status">On Track</div>
+                    <div class="health-trend">✓ FREE Reminders</div>
+                </div>
+            </div>
+            <div class="health-metric glass">
+                <div class="health-content">
+                    <h4>Sleep Quality</h4>
+                    <div class="health-value">8.5/10</div>
+                    <div class="health-status">Excellent</div>
+                    <div class="health-trend">↗ FREE Analysis</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FREE Tier Usage Panel -->
+    <div class="usage-panel glass">
+        <h4><i class="fas fa-chart-bar"></i> FREE Tier Usage</h4>
+        <div class="usage-item">
+            <span>S3 Storage</span>
+            <div class="usage-bar">
+                <div class="usage-fill-small" style="width: 2%;"></div>
+            </div>
+            <span>2%</span>
+        </div>
+        <div class="usage-item">
+            <span>Requests</span>
+            <div class="usage-bar">
+                <div class="usage-fill-small" style="width: 1%;"></div>
+            </div>
+            <span>1%</span>
+        </div>
+        <div class="usage-item">
+            <span>Data Transfer</span>
+            <div class="usage-bar">
+                <div class="usage-fill-small" style="width: 0.5%;"></div>
+            </div>
+            <span>0.5%</span>
+        </div>
+        <div style="text-align: center; margin-top: 1rem; font-size: 0.8rem; opacity: 0.9;">
+            <strong>Cost: $0.00/month</strong><br>
+            11 months remaining
+        </div>
+    </div>
+
+    <!-- Emergency Modal -->
+    <div class="emergency-modal" id="emergency-modal">
+        <div class="emergency-content">
+            <h2>🚨 FREE EMERGENCY ALERT</h2>
+            <p>FREE AWS emergency services activated</p>
+            <p>Using FREE Tier SMS notifications</p>
+            <div class="emergency-actions">
+                <button class="emergency-btn cancel-emergency" onclick="cancelEmergency()">Cancel</button>
+                <button class="emergency-btn confirm-emergency" onclick="confirmEmergency()">Confirm FREE Emergency</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let speechRecognition = null;
+        let speechSynthesis = window.speechSynthesis;
+        let currentLanguage = 'en-US';
+        let isListening = false;
+        let isSpeaking = false;
+        let freeTierActive = true;
+
+        // FREE Tier enhanced language configurations
+        const languages = {
+            'en-US': { 
+                name: 'English (US)', 
+                voice: 'en-US',
+                responses: {
+                    greeting: "Hello! I'm your FREE ElderCare AI assistant running on AWS Free Tier at absolutely no cost for 12 months! I have full voice recognition, health monitoring, and emergency response - all completely FREE. How can I help you today?",
+                    health: "Your health metrics are stored FREE in AWS cloud and look excellent today. Blood pressure is optimal at 120/80, heart rate is steady at 72 bpm. All monitoring is FREE for 12 months with AWS Free Tier benefits!",
+                    medication: "FREE medication reminder: It's time for your medications. You have Lisinopril 10mg for blood pressure, Metformin 500mg for diabetes. All reminders are FREE with AWS Free Tier!",
+                    emergency: "FREE Emergency Alert activated! Using AWS Free Tier benefits to contact emergency services at no cost. FREE SMS notifications are being sent to your contacts. Stay calm, help is on the way!",
+                    freetier: "You're using AWS Free Tier which gives you 12 months of FREE services! You get 5GB S3 storage, 1M Lambda requests, 1,000 FREE SMS messages, and much more - all at $0.00 cost for a full year!",
+                    fallback: "I understand and I'm here to help with FREE AWS services. All our conversations are processed at no cost using AWS Free Tier benefits. What would you like assistance with?"
+                }
+            },
+            'es-ES': {
+                name: 'Español',
+                voice: 'es-ES',
+                responses: {
+                    greeting: "¡Hola! Soy tu asistente de IA ElderCare GRATUITO funcionando en AWS Free Tier sin costo alguno por 12 meses!",
+                    health: "Tus métricas de salud están almacenadas GRATIS en la nube de AWS y se ven excelentes hoy.",
+                    medication: "Recordatorio GRATUITO de medicamentos: Es hora de tus medicamentos.",
+                    emergency: "¡Alerta de emergencia GRATUITA activada! Usando los beneficios de AWS Free Tier.",
+                    freetier: "Estás usando AWS Free Tier que te da 12 meses de servicios GRATUITOS!",
+                    fallback: "Entiendo y estoy aquí para ayudar con servicios GRATUITOS de AWS."
+                }
+            },
+            'fr-FR': {
+                name: 'Français',
+                voice: 'fr-FR',
+                responses: {
+                    greeting: "Bonjour! Je suis votre assistant IA ElderCare GRATUIT fonctionnant sur AWS Free Tier sans aucun coût pendant 12 mois!",
+                    health: "Vos métriques de santé sont stockées GRATUITEMENT dans le cloud AWS.",
+                    medication: "Rappel GRATUIT de médicaments: Il est temps de prendre vos médicaments.",
+                    emergency: "Alerte d'urgence GRATUITE activée! Utilisant les avantages d'AWS Free Tier.",
+                    freetier: "Vous utilisez AWS Free Tier qui vous donne 12 mois de services GRATUITS!",
+                    fallback: "Je comprends et je suis là pour vous aider avec les services GRATUITS d'AWS."
+                }
+            }
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Initializing FREE ElderCare AI with AWS Free Tier...');
+            initializeVoiceRecognition();
+            initializeLanguageSelector();
+            initializeFreeTierFeatures();
+            updateStatus('FREE ElderCare AI Ready - $0.00 Cost for 12 Months');
+            
+            // FREE Tier welcome sequence
+            setTimeout(() => {
+                speak(getCurrentResponse('greeting'));
+                showFreeTierStatus();
+                updateUsageMeters();
+            }, 2000);
+        });
+
+        // FREE Tier Features Initialization
+        function initializeFreeTierFeatures() {
+            console.log('🆓 Initializing AWS Free Tier benefits...');
+            
+            setTimeout(() => {
+                console.log('✅ AWS S3 - 5GB FREE storage active');
+                console.log('✅ AWS Lambda - 1M FREE requests available');
+                console.log('✅ AWS SNS - 1,000 FREE SMS messages');
+                console.log('✅ AWS CloudWatch - FREE basic monitoring');
+                console.log('✅ All services running at $0.00 cost');
+                
+                updateStatus('All FREE Tier services active - 12 months remaining');
+            }, 1500);
+        }
+
+        function showFreeTierStatus() {
+            addChatMessage("🆓 AWS Free Tier Status: All services running FREE! 5GB storage, 1M requests, 1,000 SMS messages - all at $0.00 cost for 12 months.", 'ai', 'freetier');
+        }
+
+        function updateUsageMeters() {
+            // Simulate very low usage to show FREE tier benefits
+            setTimeout(() => {
+                document.querySelector('.usage-fill').style.width = '2%';
+                document.querySelectorAll('.usage-fill-small')[0].style.width = '2%';
+                document.querySelectorAll('.usage-fill-small')[1].style.width = '1%';
+                document.querySelectorAll('.usage-fill-small')[2].style.width = '0.5%';
+            }, 1000);
+        }
+
+        // Voice Recognition Setup (FREE Enhanced)
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                speechRecognition = new SpeechRecognition();
+                
+                speechRecognition.continuous = false;
+                speechRecognition.interimResults = true;
+                speechRecognition.lang = currentLanguage;
+                speechRecognition.maxAlternatives = 3;
+                
+                speechRecognition.onstart = function() {
+                    isListening = true;
+                    updateStatus('FREE Voice Recognition Active - No cost processing');
+                    document.querySelector('.voice-btn.listen').classList.add('active');
+                };
+                
+                speechRecognition.onresult = function(event) {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        if (event.results[i].isFinal) {
+                            transcript = event.results[i][0].transcript;
+                            processVoiceInput(transcript);
+                        }
+                    }
+                };
+                
+                speechRecognition.onerror = function(event) {
+                    console.error('FREE Voice recognition error:', event.error);
+                    updateStatus('FREE Voice error: ' + event.error + ' - Still no cost');
+                    stopListening();
+                };
+                
+                speechRecognition.onend = function() {
+                    stopListening();
+                };
+                
+                console.log('✅ FREE voice recognition initialized');
+            } else {
+                console.error('❌ Voice recognition not supported');
+                updateStatus('Voice not supported - FREE text chat available');
+            }
+        }
+
+        // Language Selector (FREE Enhanced)
+        function initializeLanguageSelector() {
+            const selector = document.getElementById('language-select');
+            selector.addEventListener('change', function(e) {
+                currentLanguage = e.target.value;
+                if (speechRecognition) {
+                    speechRecognition.lang = currentLanguage;
+                }
+                const langName = languages[currentLanguage].name;
+                updateStatus(`FREE Language changed to ${langName} - No additional cost`);
+                speak(`Language successfully changed to ${langName}. All language processing is completely FREE with AWS Free Tier benefits for 12 months.`);
+            });
+        }
+
+        // Voice Control Functions (FREE Enhanced)
+        function toggleListening() {
+            if (isListening) {
+                stopListening();
+            } else {
+                startListening();
+            }
+        }
+
+        function startListening() {
+            if (speechRecognition && !isListening) {
+                speechRecognition.start();
+            }
+        }
+
+        function stopListening() {
+            if (speechRecognition && isListening) {
+                speechRecognition.stop();
+            }
+            isListening = false;
+            updateStatus('FREE Voice Assistant ready - $0.00 cost');
+            document.querySelector('.voice-btn.listen').classList.remove('active');
+        }
+
+        function testSpeech() {
+            const message = getCurrentResponse('freetier');
+            speak(message);
+        }
+
+        function speak(text) {
+            if (speechSynthesis) {
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = currentLanguage;
+                utterance.rate = 0.85;
+                utterance.pitch = 1.1;
+                utterance.volume = 1;
+                
+                utterance.onstart = function() {
+                    isSpeaking = true;
+                    document.querySelector('.voice-btn.speak').classList.add('active');
+                    updateStatus('FREE Speech Synthesis Active - No cost');
+                };
+                
+                utterance.onend = function() {
+                    isSpeaking = false;
+                    document.querySelector('.voice-btn.speak').classList.remove('active');
+                    updateStatus('FREE Voice Assistant ready - How can I help?');
+                };
+                
+                utterance.onerror = function(event) {
+                    console.error('FREE Speech synthesis error:', event.error);
+                    isSpeaking = false;
+                    document.querySelector('.voice-btn.speak').classList.remove('active');
+                    updateStatus('FREE Speech error - Still no cost');
+                };
+                
+                // Enhanced voice selection for FREE tier
+                const voices = speechSynthesis.getVoices();
+                const preferredVoice = voices.find(v => 
+                    v.lang === currentLanguage && (v.name.includes('Enhanced') || v.name.includes('Premium'))
+                ) || voices.find(v => v.lang.startsWith(currentLanguage.split('-')[0]));
+                
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function updateStatus(message) {
+            document.getElementById('voice-status').textContent = message;
+        }
+
+        function getCurrentResponse(key) {
+            const langCode = currentLanguage;
+            const responses = languages[langCode]?.responses || languages['en-US'].responses;
+            return responses[key] || responses.fallback;
+        }
+
+        // Enhanced Voice Input Processing (FREE Powered)
+        function processVoiceInput(transcript) {
+            console.log('FREE Voice input received:', transcript);
+            updateStatus(`FREE Processing: "${transcript}"`);
+            
+            // Add user message to chat
+            addChatMessage(transcript, 'user');
+            
+            const lowerTranscript = transcript.toLowerCase();
+            let response = '';
+            let responseType = 'info';
+            
+            // Enhanced keyword detection with FREE context
+            if (lowerTranscript.includes('emergency') || lowerTranscript.includes('help me') || 
+                lowerTranscript.includes('911') || lowerTranscript.includes('ambulance')) {
+                response = getCurrentResponse('emergency');
+                responseType = 'emergency';
+                setTimeout(() => triggerEmergency(), 1000);
+            }
+            else if (lowerTranscript.includes('free') || lowerTranscript.includes('cost') || 
+                     lowerTranscript.includes('tier') || lowerTranscript.includes('price')) {
+                response = getCurrentResponse('freetier');
+                responseType = 'freetier';
+            }
+            else if (lowerTranscript.includes('health') || lowerTranscript.includes('how am i') || 
+                     lowerTranscript.includes('check my') || lowerTranscript.includes('vital')) {
+                response = getCurrentResponse('health');
+                responseType = 'health';
+            }
+            else if (lowerTranscript.includes('medication') || lowerTranscript.includes('pills') || 
+                     lowerTranscript.includes('medicine') || lowerTranscript.includes('dose')) {
+                response = getCurrentResponse('medication');
+                responseType = 'medication';
+            }
+            else if (lowerTranscript.includes('hello') || lowerTranscript.includes('hi') || 
+                     lowerTranscript.includes('good morning') || lowerTranscript.includes('good afternoon')) {
+                response = getCurrentResponse('greeting');
+                responseType = 'greeting';
+            }
+            else {
+                response = getCurrentResponse('fallback');
+                responseType = 'info';
+            }
+            
+            // FREE-enhanced response with processing delay
+            setTimeout(() => {
+                addChatMessage(response, 'ai', responseType);
+                speak(response);
+            }, 800);
+        }
+
+        // Enhanced Chat Functions (FREE Powered)
+        function addChatMessage(text, sender, type = 'info') {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message fade-in`;
+            
+            const avatar = sender === 'ai' ? '🤖' : '👤';
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            // Add FREE type-specific styling
+            let typeIcon = '';
+            let freeService = '';
+            switch(type) {
+                case 'emergency': 
+                    typeIcon = '🚨'; 
+                    freeService = 'FREE SNS';
+                    break;
+                case 'health': 
+                    typeIcon = '💗'; 
+                    freeService = 'FREE Storage';
+                    break;
+                case 'medication': 
+                    typeIcon = '💊'; 
+                    freeService = 'FREE Lambda';
+                    break;
+                case 'freetier': 
+                    typeIcon = '🆓'; 
+                    freeService = 'FREE Tier';
+                    break;
+                case 'greeting': 
+                    typeIcon = '👋'; 
+                    freeService = 'FREE AI';
+                    break;
+                default: 
+                    typeIcon = '💬';
+                    freeService = 'FREE Service';
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <p>${typeIcon} ${text}</p>
+                    <div class="message-time">${time} • ${freeService}</div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                processVoiceInput(message);
+                input.value = '';
+            }
+        }
+
+        function handleChatEnter(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        // FREE Feature Functions
+        function showFreeTierBenefits() {
+            const freeMessage = "🆓 AWS Free Tier Benefits: 5GB S3 storage, 1M Lambda requests, 1,000 SMS messages, 15GB data transfer, CloudWatch monitoring, API Gateway calls - ALL FREE for 12 months! Current cost: $0.00/month";
+            addChatMessage("Show me FREE tier benefits", 'user');
+            setTimeout(() => {
+                addChatMessage(freeMessage, 'ai', 'freetier');
+                speak("AWS Free Tier gives you incredible benefits! You get 5 gigabytes of storage, 1 million Lambda requests, 1000 SMS messages, and much more - all completely FREE for 12 months!");
+            }, 500);
+        }
+
+        function activateVoiceChat() {
+            speak("FREE voice chat system activated using AWS Free Tier benefits. All voice processing is completely FREE for 12 months with no hidden costs. What would you like to discuss?");
+            updateStatus('FREE Voice chat active - No cost processing');
+        }
+
+        function activateHealthMonitoring() {
+            const healthMessage = getCurrentResponse('health');
+            addChatMessage("Activate FREE health monitoring", 'user');
+            setTimeout(() => {
+                addChatMessage(healthMessage, 'ai', 'health');
+                speak(healthMessage);
+            }, 500);
+        }
+
+        function activateFallDetection() {
+            speak("FREE fall detection system is now active using AWS Free Tier benefits. All AI processing and monitoring is completely FREE for 12 months with no additional charges.");
+            updateStatus('FREE Fall detection active - No cost monitoring');
+        }
+
+        function activateEmergencySystem() {
+            speak("FREE emergency response system is ready using AWS Free Tier benefits. You get 1,000 FREE SMS notifications per month and unlimited emergency processing at no cost for 12 months.");
+            updateStatus('FREE Emergency system ready - No cost alerts');
+        }
+
+        // Quick Action Functions
+        function startVoiceChat() {
+            activateVoiceChat();
+        }
+
+        function checkHealth() {
+            activateHealthMonitoring();
+        }
+
+        // FREE Emergency Functions
+        function triggerEmergency() {
+            document.getElementById('emergency-modal').style.display = 'flex';
+            speak("FREE Emergency alert activated using AWS Free Tier benefits! Sending FREE SMS notifications to your contacts at no cost. Emergency services are being contacted using FREE AWS services.");
+        }
+
+        function cancelEmergency() {
+            document.getElementById('emergency-modal').style.display = 'none';
+            speak("FREE Emergency alert cancelled. All FREE Tier services remain active and ready at no cost. Your safety is monitored using FREE AWS infrastructure.");
+            updateStatus('FREE Emergency cancelled - No cost monitoring active');
+        }
+
+        function confirmEmergency() {
+            speak("FREE Emergency confirmed using AWS Free Tier benefits. Activating FREE SMS notifications and emergency response at no cost. Help is being coordinated using FREE AWS services.");
+            // In a real FREE application, this would trigger actual FREE AWS services
+            setTimeout(() => {
+                document.getElementById('emergency-modal').style.display = 'none';
+                updateStatus('FREE Emergency services contacted - No cost response active');
+            }, 3000);
+        }
+
+        // Load voices when available
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = function() {
+                console.log('✅ FREE speech synthesis voices loaded');
+            };
+        }
+
+        console.log('🎉 ElderCare AI with FREE AWS Tier loaded successfully!');
+        console.log('🆓 Running at $0.00 cost for 12 months with full features');
+    </script>
+</body>
+</html>
